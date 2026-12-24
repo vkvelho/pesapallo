@@ -373,7 +373,8 @@ function roster() {
             "<tr><td>" +
             (i + 1) +
             ". " +
-            p.n +
+            (p.nn && p.nn !== p.n ? "<b>" + p.nn + "</b> " + p.n : p.n) +
+            (p.tp ? ' <span style="opacity:.8;font-size:11px">' + TEMP[p.tp].ic + " " + TEMP[p.tp].n + "</span>" : "") +
             "</td><td>" +
             ic(p) +
             "</td></tr>"),
@@ -2359,8 +2360,12 @@ function updHud() {
                   i +
                   ');updHud()" title="' +
                   j.n +
+                  (j.tp ? " (" + TEMP[j.tp].n + ")" : "") +
                   '">J' +
                   (i + 1) +
+                  " " +
+                  (j.nn || "") +
+                  (j.tp ? TEMP[j.tp].ic : "") +
                   ic(j) +
                   "</button>",
             )
@@ -2582,6 +2587,947 @@ $("rb").onclick = () => {
     phase = ph;
   });
 };
+
+// ================= ELÄVYYS: persoonat, liike, tunteet, puhekuplat, juice =================
+// Tämä kerros on vain visuaalinen: se lukee pelin tilaa eikä muuta sääntölogiikkaa.
+// (Myöhempää pelinjohtaja-/viuhkapeliä varten: persoonat (tp) ja animaatiotilat (an.act)
+//  ovat pelaajakohtaisia, joten viuhkamerkit voivat myöhemmin ohjata niitä.)
+const TEMP = {
+  tulinen: { n: "tulinen", ic: "🔥" },
+  rauhallinen: { n: "rauhallinen", ic: "😌" },
+  vitsailija: { n: "vitsailija", ic: "😜" },
+  johtaja: { n: "johtaja", ic: "📣" },
+};
+const PERS = {
+  Aho: ["Apa", "rauhallinen"],
+  Virtanen: ["Ville", "tulinen"],
+  Korhonen: ["Konde", "johtaja"],
+  Mäkinen: ["Mäksä", "rauhallinen"],
+  Nieminen: ["Nipa", "vitsailija"],
+  Lehtonen: ["Lede", "tulinen"],
+  Laine: ["Late", "johtaja"],
+  Heikkinen: ["Hessu", "vitsailija"],
+  Koskinen: ["Kossu", "tulinen"],
+  "Jokeri Kärki": ["Kärki", "johtaja"],
+  "Jokeri Pika": ["Pika", "vitsailija"],
+  "Jokeri Moukari": ["Moukari", "tulinen"],
+  Järvinen: ["Järkkä", "johtaja"],
+  Saarinen: ["Saana", "rauhallinen"],
+  Salo: ["Salkku", "vitsailija"],
+  Hämäläinen: ["Hämis", "tulinen"],
+  Lindholm: ["Linu", "rauhallinen"],
+  Ojala: ["Ode", "tulinen"],
+  Rantanen: ["Rane", "johtaja"],
+  Kallio: ["Kalle", "vitsailija"],
+  Peltonen: ["Peltsi", "rauhallinen"],
+  "Jokeri Ässä": ["Ässä", "tulinen"],
+  "Jokeri Salama": ["Salama", "vitsailija"],
+  "Jokeri Tykki": ["Tykki", "johtaja"],
+};
+T.forEach((t, ti) =>
+  t.pl.concat(t.jk).forEach((p, i) => {
+    const q = PERS[p.n] || [p.n, "rauhallinen"];
+    p.nn = q[0];
+    p.tp = q[1];
+    p.ti = ti;
+    p.ph = i * 1.37 + ti * 0.6;
+  }),
+);
+const LINES = {
+  run: {
+    tulinen: ["JES!", "Kotiin tuli!", "Siinä!"],
+    rauhallinen: ["Hyvä.", "Kotiin.", "Selvä."],
+    vitsailija: ["Kotiin ja kahville!", "Helppoa!", "Tilaus perillä!"],
+    johtaja: ["Hyvä joukkue!", "Näin jatketaan!"],
+  },
+  kunnari: {
+    tulinen: ["KUNNARI!", "JES JES!"],
+    rauhallinen: ["Kunnari.", "Hyvin lyöty."],
+    vitsailija: ["Kunnari, kiitos yleisö!", "Täysosuma!"],
+    johtaja: ["Mahtavaa!", "Kunnari pojat!"],
+  },
+  paloSad: {
+    tulinen: ["Ei voi olla!", "Ääh!", "#¤%&!"],
+    rauhallinen: ["Harmi.", "No voi."],
+    vitsailija: ["Olin jo perillä... melkein.", "Tuomari?!"],
+    johtaja: ["Ei hätää, seuraava!", "Pää pystyyn!"],
+  },
+  paloGlad: {
+    tulinen: ["PALA!", "Siitäs sait!"],
+    rauhallinen: ["Pala.", "Hyvä veto."],
+    vitsailija: ["Lippu irti!", "Seuraava!"],
+    johtaja: ["Hyvä! Pala!", "Näin pelataan!"],
+  },
+  haava: {
+    tulinen: ["Ääh, haava!"],
+    rauhallinen: ["Haava, no."],
+    vitsailija: ["Pieni naarmu!"],
+    johtaja: ["Ei se mitään!"],
+  },
+  koppi: {
+    tulinen: ["KOPPI!", "Mun!"],
+    rauhallinen: ["Koppi.", "Hallussa."],
+    vitsailija: ["Kiitti syötöstä!", "Koppi, kiitos!"],
+    johtaja: ["Hyvä koppi!", "Hienoa!"],
+  },
+  call: {
+    tulinen: ["MUN!", "Tänne!"],
+    rauhallinen: ["Minä otan."],
+    vitsailija: ["Tänne vaan!"],
+    johtaja: ["Tänne!", "Mun pallo!"],
+  },
+  vaara: {
+    tulinen: ["Äh!", "Ei taas!"],
+    rauhallinen: ["Väärä."],
+    vitsailija: ["Lipsahdus!"],
+    johtaja: ["Rauhassa!"],
+  },
+  huti: {
+    tulinen: ["Ääh!", "Ei!"],
+    rauhallinen: ["Huti."],
+    vitsailija: ["Harjoittelin vain!"],
+    johtaja: ["Keskity!"],
+  },
+  laiton: {
+    tulinen: ["Ei hemmetti!"],
+    rauhallinen: ["Laiton."],
+    vitsailija: ["Se oli taidetta!"],
+    johtaja: ["Takaisin vaan!"],
+  },
+  cheer: {
+    tulinen: ["Hyvä!", "Anna palaa!"],
+    rauhallinen: ["Hyvä."],
+    vitsailija: ["Anna mennä!", "Lyö lujaa!"],
+    johtaja: ["Hyvä, jatka!", "Nyt lyödään!"],
+  },
+  lead: {
+    tulinen: ["Anna tulla!"],
+    rauhallinen: ["Valmiina."],
+    vitsailija: ["Ota kiinni jos saat!"],
+    johtaja: ["Katso mua!"],
+  },
+};
+const pick = (a) => a[Math.floor(rnd() * a.length)];
+const AN = {
+  t: 0,
+  parts: [],
+  bubbles: [],
+  pops: [],
+  slow: 0,
+  slowF: 1,
+  stop: 0,
+  shake: 0,
+  zoom: 0,
+  bubT: 0,
+  fx: true,
+  lastBat: null,
+  seen: new WeakSet(),
+  ballB: false,
+  ballS: "",
+  ends: [],
+  cheerT: 0,
+};
+const TINT = ["#ffcc80", "#ffe0b2", "#f1c27d", "#e0ac69", "#c68642", "#ffdbac"];
+function skin(p) {
+  let h = 0;
+  for (const c of p.n) h = (h * 31 + c.charCodeAt(0)) % 997;
+  return TINT[h % TINT.length];
+}
+function an(p) {
+  return (
+    p.an ||
+    (p.an = {
+      x: null,
+      y: null,
+      vx: 0,
+      vy: 0,
+      face: Math.PI / 2,
+      act: "",
+      actT: 0,
+      mood: 0,
+      moodT: 0,
+      lean: 0,
+      stride: 0,
+    })
+  );
+}
+function act(p, a, d) {
+  if (!p) return;
+  const s = an(p);
+  s.act = a;
+  s.actT = d;
+}
+function mood(p, m, d) {
+  if (!p) return;
+  const s = an(p);
+  s.mood = m;
+  s.moodT = d || 1.6;
+}
+function bubble(p, kind, force, text) {
+  if (!AN.fx || !p) return;
+  if (!force && AN.bubT > 0) return;
+  if (AN.bubbles.length >= 2 && !force) return;
+  const L = LINES[kind];
+  const t = text || (L ? pick(L[p.tp] || L.rauhallinen) : kind);
+  AN.bubbles = AN.bubbles.filter((b) => b.p !== p);
+  AN.bubbles.push({ p, t, life: 1.9, max: 1.9 });
+  if (AN.bubbles.length > 2) AN.bubbles.shift();
+  AN.bubT = force ? 0.7 : 1.3;
+}
+function dust(x, y, n, col, sp) {
+  if (!AN.fx) return;
+  for (let i = 0; i < n; i++) {
+    const a = rnd() * 6.283,
+      v = (sp || 6) * (0.4 + rnd());
+    AN.parts.push({
+      x,
+      y,
+      vx: Math.cos(a) * v,
+      vy: Math.sin(a) * v - 2,
+      life: 0.45 + rnd() * 0.3,
+      max: 0.75,
+      c: col || "rgba(255,235,200,",
+      r: 0.5 + rnd() * 0.7,
+    });
+  }
+  if (AN.parts.length > 160) AN.parts.splice(0, AN.parts.length - 160);
+}
+function confetti(x, y) {
+  if (!AN.fx) return;
+  const cols = ["#ffeb3b", "#ff5252", "#40c4ff", "#69f0ae", "#fff"];
+  for (let i = 0; i < 26; i++) {
+    const a = -Math.PI / 2 + (rnd() - 0.5) * 2.2,
+      v = 10 + rnd() * 14;
+    AN.parts.push({
+      x,
+      y,
+      vx: Math.cos(a) * v,
+      vy: Math.sin(a) * v,
+      life: 1 + rnd() * 0.6,
+      max: 1.6,
+      c: cols[i % cols.length],
+      r: 0.6 + rnd() * 0.5,
+      g: 14,
+      sq: 1,
+    });
+  }
+}
+function popup(text, col) {
+  if (!AN.fx) return;
+  AN.pops.push({ text, col: col || "#ffeb3b", life: 1.3, max: 1.3 });
+}
+function slowmo(d, f) {
+  if (!AN.fx) return;
+  AN.slow = Math.max(AN.slow, d);
+  AN.slowF = f || 0.35;
+}
+function hitstop(d) {
+  if (!AN.fx) return;
+  AN.stop = Math.max(AN.stop, d);
+}
+function punch(z, sh) {
+  if (!AN.fx) return;
+  AN.zoom = Math.max(AN.zoom, z);
+  AN.shake = Math.max(AN.shake, sh || 0);
+}
+function cheerSnd(big) {
+  if (!sndOn()) return;
+  noise(big ? 0.9 : 0.45, big ? 0.12 : 0.07);
+}
+const teamOf = (p) => T[p.ti];
+function matesNear(p, x, y, team, n) {
+  return F.filter((f) => f.p !== p)
+    .concat([])
+    .slice(0, 0);
+}
+function celebrateTeam(team, big) {
+  // kenttäpelaajat tai odottavat lyöjät: kädet ylös / hyppy
+  T[team].pl.concat(T[team].jk).forEach((p) => {
+    if (rnd() < (big ? 0.9 : 0.6)) {
+      act(p, p.tp === "rauhallinen" ? "clap" : "cheer", big ? 1.6 : 1.1);
+      mood(p, 1, 2);
+    }
+  });
+}
+function posOf(p) {
+  const r = R.find((r) => r.p === p);
+  if (r) return { x: r.x, y: r.y };
+  const f = F.find((f) => f.p === p);
+  if (f) return { x: f.x, y: f.y };
+  if (p === G.batter && p.wx != null) return { x: p.wx, y: p.wy };
+  if (p.wx != null) return { x: p.wx, y: p.wy };
+  return null;
+}
+// ---------- tapahtumien tunnistus (kääreet) ----------
+const _say = say;
+say = function (t) {
+  _say(t);
+  if (!AN.fx || !G) return;
+  try {
+    onSay(t);
+  } catch (e) {}
+};
+function onSay(t) {
+  const bt = batT(),
+    ft = fieldT();
+  let m;
+  if ((m = /^PALO! (.*)/.exec(t))) {
+    const p = findP(m[1]);
+    if (p) {
+      mood(p, -1, 2.4);
+      act(p, "sad", 1.6);
+      bubble(p, "paloSad", true);
+    }
+    const h = ball.hold;
+    if (h && h.p) {
+      act(h.p, "cheer", 1.2);
+      mood(h.p, 1, 2);
+      setTimeout(() => bubble(h.p, "paloGlad", true), 500);
+    }
+    celebrateTeam(ft, false);
+    slowmo(0.45, 0.4);
+    punch(0.025, 5);
+    popup("PALO!", "#ff8a80");
+  } else if (/^Haavoittui: (.*)/.test(t)) {
+    const p = findP(t.split(": ")[1]);
+    if (p) {
+      mood(p, -1, 2);
+      act(p, "sad", 1.4);
+      bubble(p, "haava", true);
+    }
+  } else if (/^JUOKSU! (.*)/.exec(t)) {
+    const p = findP(t.split("! ")[1]);
+    if (p) {
+      act(p, "cheer", 1.6);
+      mood(p, 1, 2.5);
+      bubble(p, "run", true);
+      const q = posOf(p) || B[0];
+      dust(q.x, q.y, 10, "rgba(255,235,200,");
+    }
+    celebrateTeam(bt, false);
+    popup("+1", "#ffeb3b");
+    punch(0.02, 2);
+    cheerSnd(false);
+  } else if (/^KUNNARI! (.*)/.test(t)) {
+    const p = findP(t.split("! ")[1]);
+    if (p) {
+      act(p, "cheer", 2.4);
+      mood(p, 1, 3);
+      bubble(p, "kunnari", true);
+    }
+    celebrateTeam(bt, true);
+    confetti(B[3].x, B[3].y);
+    slowmo(1.0, 0.35);
+    punch(0.06, 6);
+    popup("KUNNARI!", "#ffeb3b");
+    cheerSnd(true);
+  } else if (/^KOPPI!/.test(t)) {
+    const h = ball.hold;
+    if (h && h.p) {
+      act(h.p, "cheer", 1.3);
+      bubble(h.p, "koppi", true);
+    }
+    slowmo(0.35, 0.45);
+    punch(0.02, 2);
+  } else if (/Koppi putosi/.test(t)) {
+    const f = nearF(ball, null);
+    if (f) {
+      act(f.p, "sad", 1);
+      bubble(f.p, "paloSad");
+    }
+  } else if (/Huti/.test(t)) {
+    if (G.batter) {
+      act(G.batter, "shake", 0.8);
+      bubble(G.batter, "huti");
+    }
+  } else if (/Laiton/.test(t)) {
+    if (G.batter) bubble(G.batter, "laiton");
+    else {
+      const r = R.find((r) => r.bat);
+      if (r) bubble(r.p, "laiton");
+    }
+    punch(0, 2);
+  } else if (/väärä|Väärä/.test(t)) {
+    const L = F[0];
+    if (L) {
+      act(L.p, "sad", 0.9);
+      bubble(L.p, "vaara");
+    }
+  } else if (/^Hyvä lyönti/.test(t)) {
+    punch(0, 3);
+  }
+}
+function findP(n) {
+  for (const t of T) {
+    const p = t.pl.concat(t.jk).find((p) => p.n === n);
+    if (p) return p;
+  }
+  return null;
+}
+const _doSwing = doSwing;
+doSwing = function (q, aim) {
+  const before = G.lyonnit,
+    sw = G.swung;
+  _doSwing(q, aim);
+  if (!AN.fx) return;
+  if (!sw && q > 0) {
+    hitstop(q > 0.75 ? 0.07 : 0.045);
+    if (G.batter) act(G.batter, "swing", 0.35);
+    dust(PLATE.x, PLATE.y - 1, q > 0.75 ? 7 : 4, "rgba(255,255,255,");
+  } else if (!sw && G.batter) act(G.batter, "swing", 0.35);
+};
+const _palo = palo;
+// ---------- animaation päivitys ----------
+function entList() {
+  const L = [];
+  F.forEach((f) => L.push({ p: f.p, x: f.x, y: f.y, kind: "f", o: f }));
+  R.forEach((r) => L.push({ p: r.p, x: r.x, y: r.y, kind: "r", o: r }));
+  const seen = new Set(L.map((e) => e.p));
+  G.queue.concat(G.haavL || []).forEach((p) => {
+    if (!p || seen.has(p) || p === G.batter || p.wx == null) return;
+    seen.add(p);
+    L.push({ p, x: p.wx, y: p.wy, kind: G.haavL && G.haavL.includes(p) ? "h" : "w" });
+  });
+  if (G.batter && G.batter.wx != null && !seen.has(G.batter))
+    L.push({ p: G.batter, x: G.batter.wx, y: G.batter.wy, kind: "b" });
+  return L;
+}
+function lifeUpdate(dt) {
+  if (!G || !F.length) return;
+  AN.t += dt;
+  AN.bubT -= dt;
+  // pallo: pomppu -> pölyä
+  if (ball) {
+    if (AN.ballB === false && ball.bounced && ball.hit) dust(ball.x, ball.y, 5);
+    AN.ballB = !!ball.bounced;
+  }
+  // lyöjä astuu lyömään
+  if (G.batter !== AN.lastBat) {
+    AN.lastBat = G.batter;
+    if (G.batter && phase !== "swap") {
+      const p = G.batter;
+      AN.intro = { p, life: 2.2 };
+      if (rnd() < 0.6) bubble(p, "", true, pick(["Valmiina!", "Nyt lyödään!", "Katsotaan...", "Anna tulla!"]) );
+    }
+  }
+  if (AN.intro && (AN.intro.life -= dt) <= 0) AN.intro = null;
+  const E = entList();
+  const chaser =
+    ball && (ball.s === "flight" || ball.s === "roll")
+      ? F.reduce((b, f) => (!b || d2(f, ball) < d2(b, ball) ? f : b), null)
+      : null;
+  for (const e of E) {
+    const p = e.p,
+      s = an(p);
+    if (s.x == null) {
+      s.x = e.x;
+      s.y = e.y;
+    }
+    const dx = e.x - s.x,
+      dy = e.y - s.y;
+    s.x = e.x;
+    s.y = e.y;
+    const k = Math.min(1, dt * 12);
+    s.vx += ((dt > 0 ? dx / dt : 0) - s.vx) * k;
+    s.vy += ((dt > 0 ? dy / dt : 0) - s.vy) * k;
+    const sp = Math.hypot(s.vx, s.vy);
+    s.sp = sp;
+    s.stride += sp * dt * 2.2;
+    // katse / suunta
+    let fx = null,
+      fy = null;
+    if (sp > 1.2) {
+      fx = s.vx;
+      fy = s.vy;
+    } else if (e.kind === "f" && ball) {
+      const tx = ball.s === "held" && ball.hold ? ball.hold.x : ball.x,
+        ty = ball.s === "held" && ball.hold ? ball.hold.y : ball.y;
+      fx = tx - e.x;
+      fy = ty - e.y;
+      if (e.o === F[0] && (phase === "pre" || phase === "pitch")) {
+        fx = 0;
+        fy = 1;
+      }
+    } else if (e.kind === "r") {
+      const r = e.o;
+      const nb = B[r.st === "run" || r.st === "lead" ? r.to : (r.base + 1) % 4];
+      fx = nb.x - e.x;
+      fy = nb.y - e.y;
+    } else {
+      fx = PLATE.x - e.x;
+      fy = PLATE.y - 30 - e.y;
+    }
+    if (fx != null && Math.hypot(fx, fy) > 0.01) {
+      const want = Math.atan2(fy, fx);
+      let d = want - s.face;
+      while (d > Math.PI) d -= 6.283;
+      while (d < -Math.PI) d += 6.283;
+      s.face += d * Math.min(1, dt * 8);
+    }
+    if (s.actT > 0 && (s.actT -= dt) <= 0) s.act = "";
+    if (s.moodT > 0 && (s.moodT -= dt) <= 0) s.mood = 0;
+    // nopea liike -> juoksuaskeleen pöly
+    if (sp > 11 && rnd() < dt * 8) dust(e.x, e.y + 1, 1, "rgba(255,230,200,", 3);
+    s.chaser = chaser === e.o;
+    // kärkkyjä: huuto silloin tällöin
+    if (e.kind === "r" && e.o.st === "lead" && !s.leadSaid) {
+      s.leadSaid = true;
+      if (rnd() < 0.35) bubble(p, "lead");
+    }
+    if (e.kind === "r" && e.o.st !== "lead") s.leadSaid = false;
+    // penkki hurrraa lyönnistä
+    if ((e.kind === "w" || e.kind === "h") && phase === "play" && ball.hit && !s.watch) {
+      s.watch = true;
+      if (rnd() < 0.3) act(p, "clap", 1);
+    }
+    if (phase === "pre") s.watch = false;
+  }
+  // penkin kannustus ajoittain ennen syöttöä
+  AN.cheerT -= dt;
+  if (AN.cheerT <= 0) {
+    AN.cheerT = 2.5 + rnd() * 3;
+    if (phase === "pre") {
+      const ws = E.filter((e) => e.kind === "w");
+      if (ws.length && rnd() < 0.6) bubble(pick(ws).p, "cheer");
+    }
+  }
+  // hiukkaset
+  for (const q of AN.parts) {
+    q.life -= dt;
+    q.vy += (q.g || 10) * dt;
+    q.x += q.vx * dt;
+    q.y += q.vy * dt;
+  }
+  AN.parts = AN.parts.filter((q) => q.life > 0);
+  for (const b of AN.bubbles) b.life -= dt;
+  AN.bubbles = AN.bubbles.filter((b) => b.life > 0 && posOf(b.p));
+  for (const q of AN.pops) q.life -= dt;
+  AN.pops = AN.pops.filter((q) => q.life > 0);
+  AN.shake = Math.max(0, AN.shake - dt * 14);
+  AN.zoom = Math.max(0, AN.zoom - dt * 0.08);
+}
+// ---------- piirto ----------
+function fig(e, col, alpha) {
+  const p = e.p,
+    s = an(p),
+    tp = p.tp;
+  let [x, y] = P(e.x, e.y);
+  const u = 2.3 * S; // perusyksikkö ~ pelaajan säde
+  const t = AN.t + p.ph;
+  const moving = (s.sp || 0) > 1.2;
+  const running = (s.sp || 0) > 6;
+  // idle-liike
+  let bob = 0,
+    swx = 0,
+    scale = 1,
+    slump = 0;
+  const amp = tp === "tulinen" ? 1.35 : tp === "rauhallinen" ? 0.7 : 1;
+  if (!moving) {
+    bob = Math.abs(Math.sin(t * (tp === "tulinen" ? 5.2 : 3.4))) * 0.07 * u * amp;
+    swx = Math.sin(t * 1.3) * 0.08 * u * amp;
+  } else bob = Math.abs(Math.sin(s.stride * 2)) * (running ? 0.16 : 0.08) * u;
+  // kärkkyjä nojaa
+  let leanX = 0,
+    leanY = 0;
+  if (e.kind === "r" && (e.o.st === "lead" || e.o.st === "run")) {
+    leanX = Math.cos(s.face) * 0.25 * u;
+    leanY = Math.sin(s.face) * 0.25 * u;
+  }
+  // tunteet / eleet
+  let arms = "idle",
+    jump = 0;
+  const a = s.act,
+    at = s.actT;
+  if (a === "cheer") {
+    arms = "up";
+    jump = Math.abs(Math.sin(at * 9)) * 0.9 * u;
+  } else if (a === "clap") arms = "clap";
+  else if (a === "sad" || (s.mood < 0 && e.kind !== "f")) {
+    slump = 1;
+    arms = "down";
+  } else if (a === "shake") arms = "shake";
+  else if (a === "swing") arms = "swing";
+  if (s.mood < 0 && !a) slump = 0.7;
+  if (e.kind === "h") slump = 1;
+  if (e.kind === "f" && ball && ball.hold === e.o && arms === "idle") arms = "hold";
+  if (e.kind === "f" && s.chaser && arms === "idle") arms = "reach";
+  if (e.kind === "b" && arms === "idle" && (phase === "pre" || phase === "pitch")) {
+    arms = "bat";
+  }
+  if (e.kind === "f" && e.o !== F[0] && phase === "pre" && arms === "idle") arms = "ready";
+  const shirt = col;
+  cx.save();
+  cx.globalAlpha = alpha == null ? 1 : alpha;
+  // varjo
+  cx.fillStyle = "rgba(0,0,0,.22)";
+  cx.beginPath();
+  cx.ellipse(x, y + 0.95 * u, 0.95 * u, 0.32 * u, 0, 0, 7);
+  cx.fill();
+  x += swx + leanX;
+  const gy = y + leanY;
+  y = gy - bob - jump;
+  const face = s.face;
+  const side = Math.cos(face) >= 0 ? 1 : -1;
+  const legSw = moving ? Math.sin(s.stride * 2) * (running ? 0.55 : 0.35) * u : Math.sin(t * 1.3) * 0.05 * u;
+  const crouch = arms === "ready" ? 0.18 * u : 0;
+  // jalat
+  cx.strokeStyle = "#2b2b2b";
+  cx.lineWidth = Math.max(1.2, 0.26 * u);
+  cx.lineCap = "round";
+  cx.beginPath();
+  cx.moveTo(x - 0.28 * u, y + 0.25 * u);
+  cx.lineTo(x - 0.32 * u + legSw * side, y + 0.95 * u);
+  cx.moveTo(x + 0.28 * u, y + 0.25 * u);
+  cx.lineTo(x + 0.32 * u - legSw * side, y + 0.95 * u);
+  cx.stroke();
+  // vartalo
+  const bh = (slump ? 0.85 : 1) * u;
+  cx.fillStyle = shirt;
+  cx.strokeStyle = "rgba(255,255,255,.9)";
+  cx.lineWidth = Math.max(1, 0.12 * u);
+  cx.beginPath();
+  cx.roundRect
+    ? cx.roundRect(x - 0.62 * u, y - 0.55 * u + crouch, 1.24 * u, bh, 0.45 * u)
+    : cx.rect(x - 0.62 * u, y - 0.55 * u + crouch, 1.24 * u, bh);
+  cx.fill();
+  cx.stroke();
+  // kädet
+  const sh = y - 0.3 * u + crouch;
+  const armSw = moving ? Math.sin(s.stride * 2) * 0.4 * u : 0;
+  cx.strokeStyle = shirt;
+  cx.lineWidth = Math.max(1.4, 0.28 * u);
+  const arm = (x1, y1, x2, y2) => {
+    cx.beginPath();
+    cx.moveTo(x1, y1);
+    cx.lineTo(x2, y2);
+    cx.stroke();
+    circ(x2, y2, 0.17 * u, skin(p));
+  };
+  cx.strokeStyle = shirt;
+  if (arms === "up") {
+    arm(x - 0.55 * u, sh, x - 0.95 * u, sh - 1.1 * u);
+    arm(x + 0.55 * u, sh, x + 0.95 * u, sh - 1.1 * u);
+  } else if (arms === "clap") {
+    const c = Math.abs(Math.sin(AN.t * 14)) * 0.25 * u;
+    arm(x - 0.55 * u, sh, x - 0.2 * u - c, sh + 0.35 * u);
+    arm(x + 0.55 * u, sh, x + 0.2 * u + c, sh + 0.35 * u);
+  } else if (arms === "reach") {
+    const ddx = Math.cos(face),
+      ddy = Math.sin(face);
+    arm(x - 0.5 * u, sh, x + ddx * 1.2 * u - 0.2 * u, sh + ddy * 1.0 * u);
+    arm(x + 0.5 * u, sh, x + ddx * 1.2 * u + 0.2 * u, sh + ddy * 1.0 * u);
+  } else if (arms === "hold") {
+    arm(x - 0.55 * u, sh, x - 0.1 * u, sh + 0.1 * u);
+    arm(x + 0.55 * u, sh, x + 0.15 * u, sh + 0.1 * u);
+  } else if (arms === "ready") {
+    arm(x - 0.55 * u, sh, x - 0.85 * u, sh + 0.7 * u);
+    arm(x + 0.55 * u, sh, x + 0.85 * u, sh + 0.7 * u);
+  } else if (arms === "bat" || arms === "swing") {
+    // lyöjä: maila
+    const sw2 = arms === "swing" ? (0.35 - at) * 9 : Math.sin(t * 2.2) * 0.35;
+    const bx = x + side * 0.5 * u,
+      by = sh + 0.1 * u;
+    arm(x - 0.5 * u, sh, bx, by);
+    arm(x + 0.5 * u, sh, bx, by);
+    cx.save();
+    cx.translate(bx, by);
+    cx.rotate(-Math.PI / 2 + side * sw2 + (arms === "swing" ? side * 1.2 : 0));
+    cx.strokeStyle = "#e6c48a";
+    cx.lineWidth = Math.max(1.5, 0.22 * u);
+    cx.beginPath();
+    cx.moveTo(0, 0);
+    cx.lineTo(0, -1.9 * u);
+    cx.stroke();
+    cx.restore();
+    cx.strokeStyle = shirt;
+  } else if (arms === "down" || slump) {
+    arm(x - 0.55 * u, sh, x - 0.7 * u, sh + 0.95 * u);
+    arm(x + 0.55 * u, sh, x + 0.7 * u, sh + 0.95 * u);
+  } else {
+    arm(x - 0.55 * u, sh, x - 0.8 * u + armSw * side, sh + (moving ? 0.35 : 0.75) * u);
+    arm(x + 0.55 * u, sh, x + 0.8 * u - armSw * side, sh + (moving ? 0.35 : 0.75) * u);
+  }
+  // pää
+  const hy = y - (slump ? 0.62 : 0.95) * u + crouch,
+    hx = x + (slump ? side * 0.12 * u : 0) + (a === "shake" ? Math.sin(AN.t * 22) * 0.15 * u : 0);
+  circ(hx, hy, 0.5 * u, skin(p));
+  // lippis joukkueen värillä
+  cx.fillStyle = shirt;
+  cx.beginPath();
+  cx.arc(hx, hy - 0.08 * u, 0.52 * u, Math.PI, 2 * Math.PI);
+  cx.fill();
+  cx.fillRect(hx + (side > 0 ? 0 : -0.85 * u), hy - 0.14 * u, 0.85 * u, 0.14 * u);
+  // kasvot
+  if (u > 5) {
+    const ex = Math.cos(face) * 0.14 * u,
+      ey = Math.sin(face) * 0.1 * u;
+    cx.fillStyle = "#222";
+    circ(hx - 0.17 * u + ex, hy + 0.05 * u + ey, 0.07 * u, "#222");
+    circ(hx + 0.17 * u + ex, hy + 0.05 * u + ey, 0.07 * u, "#222");
+    cx.strokeStyle = "#5a2a1a";
+    cx.lineWidth = Math.max(1, 0.07 * u);
+    cx.beginPath();
+    const my = hy + 0.24 * u + ey;
+    if (s.mood > 0 || a === "cheer") cx.arc(hx + ex, my - 0.05 * u, 0.16 * u, 0.15 * Math.PI, 0.85 * Math.PI);
+    else if (s.mood < 0 || slump) cx.arc(hx + ex, my + 0.12 * u, 0.15 * u, 1.2 * Math.PI, 1.8 * Math.PI);
+    else {
+      cx.moveTo(hx - 0.12 * u + ex, my);
+      cx.lineTo(hx + 0.12 * u + ex, my);
+    }
+    cx.stroke();
+  }
+  cx.restore();
+}
+function drawLifePre() {
+  // kenttäpelaajien "varjostus" ennen syöttöä: pieni askellus kohti odotettua lyöntiä (vain visuaalinen)
+}
+function drawPlayers() {
+  const bc = T[batT()].col,
+    fc = T[fieldT()].col;
+  const E = entList();
+  // varjostus ennen syöttöä: kenttäpelaajat astuvat hieman kotipesää kohti / sivuille (visuaalinen siirto)
+  E.sort((a, b) => a.y - b.y);
+  for (const e of E) {
+    let ee = e;
+    if (e.kind === "f" && (phase === "pre" || phase === "pitch") && e.o !== F[0]) {
+      const s = an(e.p);
+      if ((s.sp || 0) < 1) {
+        const k = phase === "pitch" ? 0.9 : 0.45,
+          wob = Math.sin(AN.t * 2.1 + e.p.ph) * 0.5;
+        ee = { ...e, x: e.x + (PLATE.x - e.x) * 0.012 * k + wob * 0.25, y: e.y + (PLATE.y - e.y) * 0.012 * k };
+      }
+    }
+    const col = e.kind === "f" ? fc : bc;
+    fig(ee, col, e.kind === "h" ? 0.5 : e.kind === "w" ? 0.9 : 1);
+    if (e.kind === "r" && e.o.free) {
+      const [x, y] = P(e.x, e.y);
+      circ(x, y + 3.4 * S, 0.7 * S, "#ffeb3b");
+    }
+    if (e.kind === "f" && hold && hold.f === e.o) {
+      const [x, y] = P(e.x, e.y);
+      cx.strokeStyle = "#ffeb3b";
+      cx.lineWidth = 2.5;
+      cx.beginPath();
+      cx.ellipse(x, y + 2.2 * S, 3.4 * S, 1.5 * S, 0, 0, 7);
+      cx.stroke();
+    }
+    if (e.kind === "b" && hB() && phase === "play" && ball.hit) {
+      const [x, y] = P(e.x, e.y);
+      cx.strokeStyle = "#ffeb3b";
+      cx.lineWidth = 2;
+      cx.beginPath();
+      cx.ellipse(x, y + 2.2 * S, 3.6 * S, 1.6 * S, 0, 0, 7);
+      cx.stroke();
+    }
+  }
+}
+function drawFx() {
+  for (const q of AN.parts) {
+    const [x, y] = P(q.x, q.y);
+    const al = Math.max(0, q.life / q.max);
+    cx.globalAlpha = al;
+    if (q.sq) {
+      cx.fillStyle = q.c;
+      cx.fillRect(x - q.r * S, y - q.r * S * 0.6, q.r * 2 * S, q.r * 1.2 * S);
+    } else circ(x, y, q.r * S * (1.4 - al * 0.4), q.c.startsWith("rgba") ? q.c + al + ")" : q.c);
+  }
+  cx.globalAlpha = 1;
+  // puhekuplat
+  cx.textAlign = "center";
+  cx.textBaseline = "middle";
+  for (const b of AN.bubbles) {
+    const q = posOf(b.p);
+    if (!q) continue;
+    let [x, y] = P(q.x, q.y);
+    const fs = Math.max(11, Math.min(15, 3.1 * S));
+    cx.font = "700 " + fs + "px -apple-system,Helvetica,Arial,sans-serif";
+    const w = cx.measureText(b.t).width + 12,
+      h = fs + 8;
+    y -= 7.2 * S + (1 - Math.min(1, (b.max - b.life) * 6)) * 4;
+    x = clamp(x, w / 2 + 3, W - w / 2 - 3);
+    const al = Math.min(1, b.life * 3, (b.max - b.life) * 8);
+    cx.globalAlpha = al;
+    cx.fillStyle = b.p.ti === 0 ? "rgba(255,255,255,.95)" : "rgba(255,245,238,.95)";
+    cx.strokeStyle = teamOf(b.p).col;
+    cx.lineWidth = 2;
+    cx.beginPath();
+    if (cx.roundRect) cx.roundRect(x - w / 2, y - h, w, h, 6);
+    else cx.rect(x - w / 2, y - h, w, h);
+    cx.fill();
+    cx.stroke();
+    cx.beginPath();
+    cx.moveTo(x - 4, y);
+    cx.lineTo(x + 4, y);
+    cx.lineTo(x, y + 5);
+    cx.closePath();
+    cx.fillStyle = teamOf(b.p).col;
+    cx.fill();
+    cx.fillStyle = "#222";
+    cx.fillText(b.t, x, y - h / 2);
+    cx.globalAlpha = 1;
+  }
+  // pistemerkinnät
+  AN.pops.forEach((q, i) => {
+    const k = 1 - q.life / q.max;
+    cx.globalAlpha = Math.min(1, q.life * 2);
+    cx.font = "900 " + Math.round(22 + 10 * Math.min(1, k * 5)) + "px -apple-system,Helvetica,Arial,sans-serif";
+    cx.lineWidth = 4;
+    cx.strokeStyle = "rgba(0,0,0,.6)";
+    const [x, y] = P(B[0].x, B[0].y - 14 - k * 8);
+    cx.strokeText(q.text, x, y);
+    cx.fillStyle = q.col;
+    cx.fillText(q.text, x, y);
+    cx.globalAlpha = 1;
+  });
+  // lyöjän esittely
+  if (AN.intro) {
+    const p = AN.intro.p,
+      al = Math.min(1, AN.intro.life * 2, (2.2 - AN.intro.life) * 6);
+    const txt = p.nn + " lyömässä · " + TEMP[p.tp].ic + " " + TEMP[p.tp].n + " " + ic(p);
+    cx.font = "700 13px -apple-system,Helvetica,Arial,sans-serif";
+    const w = cx.measureText(txt).width + 18;
+    const y = $("hud").getBoundingClientRect().bottom + 8;
+    cx.globalAlpha = al;
+    cx.fillStyle = "rgba(30,15,8,.8)";
+    cx.beginPath();
+    if (cx.roundRect) cx.roundRect(W / 2 - w / 2, y, w, 24, 12);
+    else cx.rect(W / 2 - w / 2, y, w, 24);
+    cx.fill();
+    cx.fillStyle = p.ti === 0 ? "#90caf9" : "#ef9a9a";
+    cx.fillText(txt, W / 2, y + 12);
+    cx.globalAlpha = 1;
+  }
+}
+// ---------- draw-korvaus: pelaajat figuureina ----------
+const _draw = draw;
+draw = function () {
+  if (!AN.fx || !G || !F.length) return _draw();
+  const cam = AN.shake > 0 || AN.zoom > 0;
+  cx.save();
+  if (cam) {
+    cx.translate(W / 2 + (rnd() - 0.5) * AN.shake, H / 2 + (rnd() - 0.5) * AN.shake);
+    cx.scale(1 + AN.zoom, 1 + AN.zoom);
+    cx.translate(-W / 2, -H / 2);
+  }
+  drawScene();
+  cx.restore();
+  drawFx();
+};
+function drawScene() {
+  // sama kuin alkuperäinen draw, mutta pelaajat piirretään figuureina
+  const gr = cx.createRadialGradient(W / 2, H * 0.4, 10, W / 2, H / 2, H * 0.8);
+  gr.addColorStop(0, "#d99a68");
+  gr.addColorStop(1, "#b8683a");
+  cx.fillStyle = gr;
+  cx.fillRect(0, 0, W, H);
+  cx.save();
+  cx.translate(OX, OY);
+  cx.scale(S / 10, S / 10);
+  cx.translate(-60, -170);
+  cx.fillStyle = "#fff";
+  cx.fill(FP);
+  cx.strokeStyle = "#fff";
+  cx.lineWidth = 4;
+  FP1.forEach((p) => {
+    cx.fill(p);
+    cx.stroke(p);
+  });
+  cx.fillStyle = "#da2f49";
+  cx.fill(TRI);
+  cx.restore();
+  if (hB() && ball.s === "pitch") {
+    const q = timingQ();
+    cx.strokeStyle = q > 0 ? "rgba(76,175,80," + (0.3 + q * 0.7) + ")" : "rgba(255,255,255,.35)";
+    cx.lineWidth = 2 + q * 3;
+    cx.beginPath();
+    cx.arc(...P(PLATE.x, PLATE.y), 4 * S, 0, 7);
+    cx.stroke();
+  }
+  if (hold && hold.base != null) {
+    const [x, y] = P(B[hold.base].x, B[hold.base].y);
+    cx.strokeStyle = "#ffeb3b";
+    cx.lineWidth = 3;
+    cx.beginPath();
+    cx.arc(x, y, 3.5 * S, 0, 7);
+    cx.stroke();
+  }
+  drawPlayers();
+  if ((!(ball.s === "held" && ball.hold) && ball.s !== "dead") || ball.s === "pitch" || phase === "pickup") {
+    const [x, y] = P(ball.x, ball.y);
+    circ(x, y, 1.1 * S, "rgba(0,0,0,.3)");
+    circ(x, y - ball.h * 0.6 * S, (1.1 + ball.h * 0.03) * S, ball.vaara && ball.s === "pitch" ? "#ffab91" : "#ffeb3b");
+  }
+  if (G.feint && ball.s === "held" && ball.hold === F[0]) {
+    const ft = Math.min(G.feint.t, 0.32) / 0.32,
+      fh = Math.sin(ft * Math.PI) * 2.2,
+      [x, y] = P(F[0].x, F[0].y);
+    circ(x, y - fh * 0.6 * S, 1.1 * S, "#ffeb3b");
+  }
+  if (tapMark && tapMark.t > 0) {
+    const [x, y] = P(tapMark.x, tapMark.y);
+    cx.strokeStyle = "rgba(255,255,255," + tapMark.t + ")";
+    cx.lineWidth = 2;
+    cx.beginPath();
+    cx.arc(x, y, 2 * S, 0, 7);
+    cx.stroke();
+  }
+  if (queued && (phase === "play" || phase === "pitch" || phase === "pickup")) {
+    const tp = queued.base != null ? B[queued.base] : queued.f,
+      [x, y] = P(tp.x, tp.y);
+    cx.strokeStyle = "#ffeb3b";
+    cx.lineWidth = 2;
+    cx.setLineDash([3, 3]);
+    cx.beginPath();
+    cx.arc(x, y, 4.5 * S, 0, 7);
+    cx.stroke();
+    cx.setLineDash([]);
+  }
+  if (hold && (phase === "play" || phase === "pitch" || phase === "pickup")) {
+    const h =
+        ball.s === "held" && ball.hold
+          ? ball.hold
+          : { ...(hold.base != null ? B[hold.base] : hold.f), sw: [0.56, 0.74] },
+      [x, y] = P(h.x, h.y),
+      w = 22 * S,
+      hh = 2.6 * S,
+      mx = clamp(x - w / 2, 4, W - w - 4),
+      my = y - 7 * S;
+    cx.fillStyle = "#222";
+    cx.fillRect(mx, my, w, hh);
+    cx.fillStyle = "#4caf50";
+    cx.fillRect(mx + w * h.sw[0], my, w * (h.sw[1] - h.sw[0]), hh);
+    const q = Math.min(1, hold.t / 1.1);
+    cx.fillStyle = q > h.sw[1] ? "#f44336" : "#fff";
+    cx.fillRect(mx, my + hh * 0.3, w * q, hh * 0.4);
+    const tp = hold.base != null ? B[hold.base] : hold.f;
+    cx.strokeStyle = "rgba(255,255,0,.6)";
+    cx.setLineDash([4, 4]);
+    cx.beginPath();
+    cx.moveTo(x, y);
+    cx.lineTo(...P(tp.x, tp.y));
+    cx.stroke();
+    cx.setLineDash([]);
+  }
+  // hiukkaset kentän päällä
+  for (const q of AN.parts) {
+    if (q.sq) continue;
+  }
+}
+// ---------- silmukka: hidastus ja hit-stop ----------
+let lt2 = performance.now();
+function lifeFrame(dt) {
+  let sdt = dt;
+  if (AN.stop > 0) {
+    AN.stop -= dt;
+    sdt = 0;
+  } else if (AN.slow > 0) {
+    AN.slow -= dt;
+    sdt = dt * AN.slowF;
+  }
+  frame(sdt);
+  lifeUpdate(dt);
+}
+
 newGame();
 rsz();
 let lt = performance.now(),
@@ -2594,7 +3540,7 @@ function frame(dt) {
 (function loop(n) {
   const dt = Math.min(0.05, (n - lt) / 1000);
   lt = n;
-  frame(dt);
+  lifeFrame(dt);
   if ((hudT += dt) > 0.2) {
     hudT = 0;
     updHud();
