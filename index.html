@@ -9,15 +9,36 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh}
 #sb{width:100%;border-collapse:collapse;text-align:center}#sb td{padding:1px 2px;border-right:1px solid rgba(255,255,255,.15)}#sb .cur{background:rgba(255,235,59,.35)}#sb .tn{text-align:left;font-weight:700}
 #info{display:flex;justify-content:space-between;align-items:center;margin-top:3px;gap:4px}
 button{font:inherit;border:0;border-radius:6px;padding:4px 9px;background:#fff;color:#7a3f1d;font-weight:700}
-#msg{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 6px);text-align:center;font-weight:700;font-size:16px;z-index:2;pointer-events:none;text-shadow:0 1px 3px #000}
+#msg{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + var(--cb,6px));text-align:center;font-weight:700;font-size:15px;z-index:4;pointer-events:none;text-shadow:0 1px 3px #000;padding:0 8px}
+#coach{position:fixed;left:0;right:0;bottom:0;padding:5px 8px calc(env(safe-area-inset-bottom) + 5px);background:rgba(34,17,9,.93);border-top:1px solid rgba(255,255,255,.18);z-index:3;display:none;box-sizing:border-box}
+#coach.open,#coach.slim{display:block}
+#ctimer-wrap{height:3px;background:rgba(255,255,255,.16);border-radius:2px;overflow:hidden;margin-bottom:4px}
+#ctimer{height:100%;width:100%;background:#ffeb3b;transition:width .1s linear}
+.crow{display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:nowrap;margin-bottom:4px}
+.crow:last-child{margin-bottom:0}
+.cpill{flex:1;min-width:0;padding:5px 3px;font-size:11px;border-radius:7px;background:rgba(255,255,255,.13);color:#fff;border:1px solid rgba(255,255,255,.18);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpill.on{background:#ffeb3b;color:#2b160c;border-color:#ffeb3b}
+.cbtn{flex:1;min-width:0;padding:7px 4px;font-size:12px;border-radius:8px;color:#fff;font-weight:700;border:1px solid rgba(255,255,255,.22)}
+.cbtn.rec{box-shadow:0 0 0 2px #ffeb3b}
+.cslim{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px}
+.cbadge{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:#ffe082}
+#vfan{display:block;width:100%;max-width:356px;height:106px;margin:0 auto}
+.vw{cursor:pointer}.vw path{stroke:#2b160c;stroke-width:2}.vw.sel path{stroke:#ffeb3b;stroke-width:3.2}.vw:active path{opacity:.82}
+.vw text{pointer-events:none;font-family:-apple-system,Helvetica,Arial,sans-serif;font-weight:700}
+#ovb2{flex:0 0 auto;margin-top:7px;width:100%;padding:9px;font-size:14px;background:rgba(255,255,255,.16);color:#fff;display:none}
+.lu-row{display:flex;align-items:center;justify-content:space-between;padding:3px 4px;border-bottom:1px solid rgba(255,255,255,.1);font-size:12px}
+.lu-btns button{padding:2px 7px;font-size:11px;margin-left:3px;background:rgba(255,255,255,.2);color:#fff}
+.c-hint{font-size:11px;color:#ffe082;text-align:center;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kp-sel{display:flex;gap:6px;margin:4px 0}.kp-col{flex:1;min-width:0;background:rgba(255,255,255,.08);border-radius:8px;padding:5px;font-size:11px}
+.kp-col button{width:100%;margin-top:3px;padding:5px 4px;font-size:11px}
 #ov{position:fixed;inset:0;padding-top:calc(16px + env(safe-area-inset-top))!important;padding-bottom:calc(16px + env(safe-area-inset-bottom))!important;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);z-index:5;padding:16px;box-sizing:border-box}
 #ovc{max-width:420px;width:100%;display:flex;flex-direction:column;max-height:calc(100vh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));box-sizing:border-box;background:#3b2216;border-radius:12px;padding:16px;font-size:14px;line-height:1.4}
 #ovc h2{margin:0 0 8px}#ovc table{width:100%;font-size:13px;border-collapse:collapse}#ovc td{padding:2px 4px;border-bottom:1px solid rgba(255,255,255,.1)}
 #ovt{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}#ovb{flex:0 0 auto;margin-top:12px;width:100%;padding:12px;font-size:17px}
 #jb{display:flex;gap:4px;margin-top:3px}#jb:empty{display:none}#jb button{flex:1;padding:4px 2px}#st{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#info>span:last-child{flex:0 0 auto}</style></head><body>
 <canvas id="c"></canvas>
-<div id="hud"><table id="sb"></table><div id="info"><span id="st"></span><span><button id="rb">☰</button> <button id="rs">↺</button></span></div><div id="jb"></div></div>
-<div id="msg"></div><div id="ov"><div id="ovc"><div id="ovt"></div><button id="ovb">OK</button></div></div>
+<div id="hud"><table id="sb"></table><div id="info"><span id="st"></span><span><button id="spb" onclick="cycleSpeed()">1×</button> <button id="rb">☰</button> <button id="rs">↺</button></span></div><div id="jb"></div></div>
+<div id="msg"></div><div id="coach"></div><div id="ov"><div id="ovc"><div id="ovt"></div><button id="ovb">OK</button><button id="ovb2"></button></div></div>
 <script>"use strict";
 const VP = 3,
   NP = 2 * VP,
@@ -152,6 +173,8 @@ function showDiff() {
 const Q = new URLSearchParams(location.search),
   AUTO = Q.has("auto"),
   SPEED = +Q.get("speed") || 1;
+let MODE = Q.has("practice") ? "practice" : "coach",
+  USPEED = SPEED;
 const cv = document.getElementById("c"),
   cx = cv.getContext("2d"),
   $ = (id) => document.getElementById(id);
@@ -164,11 +187,31 @@ function rsz() {
   cv.height = H * d;
   cx.setTransform(d, 0, 0, d, 0, 0);
   const top = $("hud").getBoundingClientRect().bottom + 4,
-    bot = 30;
+    ch = $("coach") ? $("coach").getBoundingClientRect().height : 0,
+    bot = Math.max(30, ch + 22);
+  document.documentElement.style.setProperty("--cb", (ch ? ch + 6 : 6) + "px");
   S = Math.min(W / 85, (H - top - bot) / 160);
   OX = (W - 85 * S) / 2;
   OY = top + (H - top - bot - 160 * S) / 2;
 }
+window.cycleSpeed = () => {
+  USPEED = USPEED === 1 ? 2 : USPEED === 2 ? 4 : 1;
+  const b = $("spb");
+  if (b) b.textContent = USPEED + "×";
+  updCoachUI(true);
+};
+window.skipToDecision = () => {
+  if (!G || phase === "wait" || phase === "over") return;
+  if (phase === "return" || phase === "swap" || phase === "dead") {
+    snapAll();
+    updCoachUI(true);
+    return;
+  }
+  for (let i = 0; i < 420 && phase !== "pre" && phase !== "wait" && phase !== "over"; i++) {
+    step(1 / 60);
+  }
+  updCoachUI(true);
+};
 addEventListener("resize", rsz);
 // ---- kenttä (virallinen piirros) ----
 const FP = new Path2D(
@@ -306,8 +349,341 @@ let G,
 const batT = () =>
   (G.half === 0 ? 1 : 0) ^ (G.stage === "n" && G.pi >= VP ? 1 : 0),
   fieldT = () => 1 - batT(),
-  hF = () => !AUTO && fieldT() === 0,
-  hB = () => !AUTO && batT() === 0;
+  hF = () => !AUTO && MODE === "practice" && fieldT() === 0,
+  hB = () => !AUTO && MODE === "practice" && batT() === 0,
+  cF = () => !AUTO && MODE === "coach" && fieldT() === 0,
+  cB = () => !AUTO && MODE === "coach" && batT() === 0;
+
+// ---- pelinjohtaja: viuhka, ulkopeli, tilastot ----
+const BAT_CALLS = [
+  { id: "pomppu", name: "Pomppu 3-v", short: "Pomppu", col: "#f9a825", txt: "#1b1200", ic: "⚡", desc: "Matala pomppu kolmosväliin – varma vaihto" },
+  { id: "varma",  name: "Varma lyönti", short: "Varma",  col: "#2e7d32", txt: "#fff",    ic: "🎯", desc: "Pelaava lyönti aukkoon, vähän laittomia" },
+  { id: "kova",   name: "Kova läpi",    short: "Kova",   col: "#c62828", txt: "#fff",    ic: "💥", desc: "Luja lyönti taakse/rajoille – juoksu- ja kunnaririski" },
+  { id: "koppi",  name: "Koppi taakse", short: "Koppi",  col: "#1565c0", txt: "#fff",    ic: "☁️", desc: "Korkea koppi takakentälle – tyhjentää pesät" },
+  { id: "napy",   name: "Näpy eteen",   short: "Näpy",   col: "#ef6c00", txt: "#fff",    ic: "🪶", desc: "Lyhyt näpy etukentälle – puree syvään ulkopeliin" },
+];
+const RUN_CALLS = [
+  { id: "paikallaan", name: "Paikallaan", ic: "🛑" },
+  { id: "lahto",      name: "Lähtö",      ic: "🏃" },
+  { id: "karkky",     name: "Kärkky",     ic: "👀" },
+  { id: "kotiin",     name: "Merkki",     ic: "🔥" },
+];
+const F_PRESETS = {
+  norm: { name: "Normaali", ic: "⚖️", pos: POS.map(([x, y]) => [x, y]) },
+  syva: { name: "Syvä", ic: "🔭", pos: [[42.5,149],[26,118],[72,87],[13,86],[32,98],[54,104],[42,72],[23,22],[62,22]] },
+  ahdas: { name: "Ahdas", ic: "🧲", pos: [[42.5,149],[27,125],[69,95],[16,95],[34,115],[52,118],[42,88],[25,41],[60,41]] },
+  poltto3: { name: "Poltto-3", ic: "🎯", pos: [[42.5,149],[25,117],[71,89],[12,90],[27,103],[48,108],[35,78],[21,32],[59,33]] },
+};
+const P_TACTICS = [
+  { id: "perus",  name: "Perus",  col: "#2e7d32", ic: "⚾" },
+  { id: "korkea", name: "Korkea", col: "#1565c0", ic: "⬆️" },
+  { id: "matala", name: "Matala", col: "#ef6c00", ic: "⬇️" },
+  { id: "hamays", name: "Hämäys", col: "#8e24aa", ic: "🎭" },
+];
+const DEF_ORDER = T[0].pl.map((p) => p.n);
+function stRec(ti, p) {
+  if (!G || !p) return null;
+  if (!G.stats) G.stats = {};
+  const k = ti + ":" + p.n;
+  if (!G.stats[k]) G.stats[k] = { p, t: ti, runs: 0, rbi: 0, hits: 0, palot: 0, kopit: 0, kunnari: 0 };
+  return G.stats[k];
+}
+function addMoment(text) {
+  if (!G) return;
+  if (!G.moments) G.moments = [];
+  G.moments.push({ lbl: plabel(), text });
+  if (G.moments.length > 14) G.moments.shift();
+}
+function applyFPre(id, snap) {
+  const pr = F_PRESETS[id] || F_PRESETS.norm;
+  if (G && G.call) G.call.fpre = F_PRESETS[id] ? id : "norm";
+  F.forEach((f, i) => {
+    const pt = pr.pos[i] || POS[i];
+    f.hx = pt[0]; f.hy = pt[1];
+    if (snap) { f.x = pt[0]; f.y = pt[1]; }
+  });
+}
+function aiCoachBat() {
+  const p = G.batter;
+  const on3 = R.some((r) => r.base === 3 && (r.st === "safe" || r.st === "lead"));
+  const on2 = R.some((r) => r.base === 2 && (r.st === "safe" || r.st === "lead"));
+  const on1 = R.some((r) => r.base === 1 && (r.st === "safe" || r.st === "lead"));
+  const fp = G.call ? G.call.fpre : "norm";
+  let bat = "varma", run = "lahto";
+  if (G.stage === "k") {
+    bat = fp === "syva" && rnd() < 0.35 ? "napy" : p && has(p, "K") ? "kova" : rnd() < 0.45 ? "pomppu" : "varma";
+    run = G.lyonnit >= 2 ? "kotiin" : "lahto";
+  } else if (G.lyonnit >= 2) {
+    bat = on3 && fp === "syva" && rnd() < 0.4 ? "napy" : p && has(p, "K") && rnd() < 0.4 ? "kova" : "varma";
+    run = on3 ? "kotiin" : "lahto";
+  } else if (on3) {
+    if (fp === "syva" && rnd() < 0.45) bat = "napy";
+    else if (p && has(p, "K") && rnd() < 0.55) bat = "kova";
+    else bat = rnd() < 0.5 ? "varma" : "pomppu";
+    run = G.palot === 2 || rnd() < 0.45 ? "kotiin" : "lahto";
+  } else if (on2 || on1) {
+    if (fp === "poltto3" && rnd() < 0.5) bat = "varma";
+    else if (fp === "syva" && rnd() < 0.35) bat = "napy";
+    else if (p && has(p, "K") && rnd() < 0.35) bat = "kova";
+    else bat = rnd() < 0.55 ? "pomppu" : "varma";
+    if (R.some((r) => r.st === "safe" && r.base < 3 && has(r.p, "N") && !occ(r.base + 1, r)) && rnd() < 0.32) run = "karkky";
+  } else {
+    if (fp === "syva" && p && has(p, "N") && rnd() < 0.45) bat = "napy";
+    else if (p && has(p, "K") && rnd() < 0.45) bat = "kova";
+    else bat = rnd() < 0.38 ? "pomppu" : "varma";
+    run = "lahto";
+  }
+  if (p && p.tp === "tulinen" && bat === "varma" && rnd() < 0.25) bat = "kova";
+  if (p && p.tp === "rauhallinen" && bat === "kova" && G.lyonnit >= 2 && rnd() < 0.5) bat = "varma";
+  return { bat, run };
+}
+function aiCoachField() {
+  const p = G.batter;
+  const on3 = R.some((r) => r.base === 3 && (r.st === "safe" || r.st === "lead"));
+  const on2 = R.some((r) => r.base === 2 && (r.st === "safe" || r.st === "lead"));
+  const lead = R.some((r) => r.st === "lead");
+  let fpre = "norm", ptac = "perus", tpri = on3 ? "karki" : "varma";
+  if (p && has(p, "K") && !on3 && rnd() < 0.55) fpre = "syva";
+  else if (on3 && rnd() < 0.45) fpre = "ahdas";
+  else if ((on2 || on3) && rnd() < 0.5) fpre = "poltto3";
+  else if (p && has(p, "N") && !on2 && !on3 && rnd() < 0.45) fpre = "ahdas";
+  if (lead && rnd() < 0.38) ptac = "hamays";
+  else if (p && has(p, "K") && rnd() < 0.4) ptac = "matala";
+  else if (rnd() < 0.25) ptac = "korkea";
+  else ptac = "perus";
+  return { fpre, ptac, tpri };
+}
+function initPreCall() {
+  if (!G) return;
+  const recB = aiCoachBat(), recF = aiCoachField();
+  const prevFpre = G.call ? G.call.fpre : "norm";
+  const prevTpri = G.call ? G.call.tpri : "karki";
+  const keepKPick = !!(G.call && G.call.kPick);
+  const kbi = G.call ? G.call.kBatIdx : 0;
+  const kri = G.call ? G.call.kRunIdx : 1;
+  G.call = {
+    bat: recB.bat, run: recB.run,
+    fpre: cF() ? prevFpre : recF.fpre,
+    ptac: recF.ptac,
+    tpri: cF() ? prevTpri : recF.tpri,
+    recBat: recB.bat, recRun: recB.run, recPtac: recF.ptac,
+    decided: AUTO || MODE === "practice",
+    timer: keepKPick ? 9 : 6.5, timerMax: keepKPick ? 9 : 6.5,
+    kPick: keepKPick, kBatIdx: kbi, kRunIdx: kri,
+  };
+  applyFPre(G.call.fpre, AUTO);
+  if (!cB() && !cF()) G.call.decided = true;
+  updCoachUI(true);
+}
+function commitCoachCall() {
+  if (!G || !G.call || G.call.decided) return;
+  G.call.decided = true;
+  G.preT = 0;
+  if (cB()) {
+    const bc = BAT_CALLS.find((x) => x.id === G.call.bat) || BAT_CALLS[1];
+    const rc = RUN_CALLS.find((x) => x.id === G.call.run) || RUN_CALLS[1];
+    say("Viuhka: " + bc.name + (R.length ? " · " + rc.name : ""));
+    if (G.batter && typeof bubble === "function") bubble(G.batter, "intro", true, bc.ic + " " + bc.short + "!");
+    G.karkP = G.play;
+    aiKark();
+  } else if (cF()) {
+    const pt = P_TACTICS.find((x) => x.id === G.call.ptac) || P_TACTICS[0];
+    const fp = F_PRESETS[G.call.fpre] || F_PRESETS.norm;
+    say("Ulkopeli: " + fp.name + " · " + pt.name);
+    if (F[0] && F[0].p && typeof bubble === "function") bubble(F[0].p, "intro", true, pt.ic + " " + pt.name + "!");
+  }
+  updCoachUI(true);
+}
+window.pickBat = (id) => {
+  if (!G || !G.call || !cB() || phase !== "pre") return;
+  G.call.bat = id;
+  commitCoachCall();
+};
+window.pickRun = (id) => {
+  if (!G || !G.call || !cB() || phase !== "pre") return;
+  G.call.run = id;
+  G.call.timer = Math.max(G.call.timer, 4.5);
+  updCoachUI(true);
+};
+window.pickFPre = (id) => {
+  if (!G || !G.call || !cF() || phase !== "pre") return;
+  applyFPre(id, false);
+  G.call.timer = Math.max(G.call.timer, 4.5);
+  updCoachUI(true);
+};
+window.pickTPri = (id) => {
+  if (!G || !G.call || !cF() || phase !== "pre") return;
+  G.call.tpri = id;
+  G.call.timer = Math.max(G.call.timer, 4.5);
+  updCoachUI(true);
+};
+window.pickPTac = (id) => {
+  if (!G || !G.call || !cF() || phase !== "pre") return;
+  G.call.ptac = id;
+  commitCoachCall();
+};
+window.cycleKPair = (kind) => {
+  if (!G || !G.call || !G.call.kPick) return;
+  const pool = T[0].pl.concat(T[0].jk);
+  if (kind === "b") {
+    let i = (G.call.kBatIdx + 1) % pool.length;
+    if (i === G.call.kRunIdx) i = (i + 1) % pool.length;
+    G.call.kBatIdx = i;
+  } else {
+    let i = (G.call.kRunIdx + 1) % pool.length;
+    if (i === G.call.kBatIdx) i = (i + 1) % pool.length;
+    G.call.kRunIdx = i;
+  }
+  G.batter = pool[G.call.kBatIdx];
+  R = [mkR(pool[G.call.kRunIdx], 3)];
+  G.call.timer = Math.max(G.call.timer, 5);
+  updCoachUI(true);
+};
+window.confirmKPair = () => {
+  if (!G || !G.call || !G.call.kPick) return;
+  const pool = T[0].pl.concat(T[0].jk);
+  G.batter = pool[G.call.kBatIdx];
+  R = [mkR(pool[G.call.kRunIdx], 3)];
+  (G.kUsedB || (G.kUsedB = [])).push(G.call.kBatIdx);
+  (G.kUsedR || (G.kUsedR = [])).push(G.call.kRunIdx);
+  G.call.kPick = false;
+  G.call.timer = 6.5; G.call.timerMax = 6.5;
+  say("Pari: " + (G.batter.nn || G.batter.n) + " lyö, " + (R[0].p.nn || R[0].p.n) + " kolmosella");
+  updCoachUI(true);
+};
+function viuhkaSvg(selId, secLeft) {
+  const cx0 = 180, cy0 = 118, rOut = 112, rIn = 28, n = BAT_CALLS.length;
+  let g = "";
+  BAT_CALLS.forEach((c, i) => {
+    const a0 = Math.PI + (i * Math.PI) / n, a1 = Math.PI + ((i + 1) * Math.PI) / n, am = (a0 + a1) / 2;
+    const x0 = cx0 + Math.cos(a0) * rOut, y0 = cy0 + Math.sin(a0) * rOut;
+    const x1 = cx0 + Math.cos(a1) * rOut, y1 = cy0 + Math.sin(a1) * rOut;
+    const xi0 = cx0 + Math.cos(a1) * rIn, yi0 = cy0 + Math.sin(a1) * rIn;
+    const xi1 = cx0 + Math.cos(a0) * rIn, yi1 = cy0 + Math.sin(a0) * rIn;
+    const d = "M" + x0.toFixed(1) + "," + y0.toFixed(1) + " A" + rOut + "," + rOut + " 0 0,1 " + x1.toFixed(1) + "," + y1.toFixed(1) + " L" + xi0.toFixed(1) + "," + yi0.toFixed(1) + " A" + rIn + "," + rIn + " 0 0,0 " + xi1.toFixed(1) + "," + yi1.toFixed(1) + " Z";
+    const tx = cx0 + Math.cos(am) * 74, ty = cy0 + Math.sin(am) * 74;
+    const ix = cx0 + Math.cos(am) * 95, iy = cy0 + Math.sin(am) * 95;
+    g += '<g class="vw' + (selId === c.id ? " sel" : "") + '" onclick="pickBat(\'' + c.id + '\')"><path d="' + d + '" fill="' + c.col + '"/><text x="' + ix.toFixed(1) + '" y="' + iy.toFixed(1) + '" text-anchor="middle" dominant-baseline="central" font-size="14">' + c.ic + '</text><text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="middle" dominant-baseline="central" font-size="11" fill="' + c.txt + '">' + c.short + '</text></g>';
+  });
+  return '<svg id="vfan" viewBox="0 0 360 134">' + g + '<circle cx="' + cx0 + '" cy="' + cy0 + '" r="' + rIn + '" fill="#2b160c" stroke="#ffeb3b" stroke-width="2"/><text x="' + cx0 + '" y="' + (cy0 - 9) + '" text-anchor="middle" font-size="9" fill="#ffe082" font-weight="700">VIUHKA</text><text id="vsec" x="' + cx0 + '" y="' + (cy0 + 5) + '" text-anchor="middle" font-size="11" fill="#fff" font-weight="700">' + Math.ceil(secLeft) + 's</text></svg>';
+}
+let _lastCoachKey = "";
+function updCoachUI(force) {
+  const el = $("coach");
+  if (!el) return;
+  if (AUTO || MODE !== "coach" || !G || phase === "wait" || phase === "over") {
+    if (el.className !== "") { el.className = ""; el.innerHTML = ""; _lastCoachKey = ""; rsz(); }
+    return;
+  }
+  const c = G.call || { bat: "varma", run: "lahto", fpre: "norm", ptac: "perus", tpri: "karki", decided: true, timer: 6.5, timerMax: 6.5 };
+  const waiting = phase === "pre" && !c.decided && (cB() || cF());
+  if (!waiting) {
+    const bc = BAT_CALLS.find((x) => x.id === c.bat) || BAT_CALLS[1];
+    const rc = RUN_CALLS.find((x) => x.id === c.run) || RUN_CALLS[1];
+    const fp = F_PRESETS[c.fpre] || F_PRESETS.norm;
+    const pt = P_TACTICS.find((x) => x.id === c.ptac) || P_TACTICS[0];
+    const badge = cB()
+      ? "🪭 " + bc.name + (R.length ? " · " + rc.name : "")
+      : "🛡 " + fp.name + " · " + pt.name + " · " + (c.tpri === "varma" ? "Varma" : "Kärki");
+    const key = "slim|" + badge + "|" + USPEED;
+    if (force || key !== _lastCoachKey) {
+      _lastCoachKey = key;
+      el.className = "slim";
+      el.innerHTML = '<div class="cslim"><span class="cbadge">' + badge + '</span><span><button onclick="cycleSpeed()" style="padding:4px 7px;font-size:11px">' + USPEED + '×</button> <button onclick="skipToDecision()" style="padding:4px 8px;font-size:11px">⏭ Seuraava</button></span></div>';
+      rsz();
+    }
+    return;
+  }
+  const pct = clamp((c.timer / (c.timerMax || 6.5)) * 100, 0, 100).toFixed(0);
+  if (c.kPick && cB()) {
+    const pool = T[0].pl.concat(T[0].jk);
+    const bp = pool[c.kBatIdx], rp = pool[c.kRunIdx];
+    const key = "kpick|" + c.kBatIdx + "|" + c.kRunIdx + "|" + G.pairs;
+    if (force || key !== _lastCoachKey) {
+      _lastCoachKey = key;
+      el.className = "open";
+      el.innerHTML =
+        '<div id="ctimer-wrap"><div id="ctimer" style="width:' + pct + '%"></div></div>' +
+        '<div class="c-hint">Kotiutuskilpailu – Valitse pari ' + (G.pairs + 1) + '/5</div>' +
+        '<div class="kp-sel">' +
+        '<div class="kp-col"><b>Lyöjä:</b> ' + (bp.nn || bp.n) + " " + (bp.tp ? TEMP[bp.tp].ic : "") + ic(bp) + '<button onclick="cycleKPair(\'b\')">Vaihda lyöjä ↻</button></div>' +
+        '<div class="kp-col"><b>Etenijä (3p):</b> ' + (rp.nn || rp.n) + " " + (rp.tp ? TEMP[rp.tp].ic : "") + ic(rp) + '<button onclick="cycleKPair(\'r\')">Vaihda etenijä ↻</button></div>' +
+        '</div><div class="crow"><button class="cbtn" style="background:#2e7d32" onclick="confirmKPair()">Vahvista pari ▶</button></div>';
+      rsz();
+    } else {
+      const tb = $("ctimer"); if (tb) tb.style.width = pct + "%";
+    }
+    return;
+  }
+  if (cB()) {
+    const t = T[0];
+    const jkHtml = G.stage !== "k" && G.lyonnit === 0 && G.batter && !G.batter.j
+      ? t.jk.map((j, i) => G.jUsed.includes(i) ? "" : '<button class="cpill" onclick="useJoker(' + i + ');updCoachUI(true)">J' + (i + 1) + " " + (j.nn || "") + " " + ic(j) + "</button>").join("")
+      : "";
+    const bp = G.batter;
+    const hint = bp ? (bp.nn || bp.n) + " " + (bp.tp ? TEMP[bp.tp].ic + " " + TEMP[bp.tp].n : "") + " " + ic(bp) + " · Lyönti " + Math.min(3, G.lyonnit + 1) + "/3" : "Valitse viuhkamerkki";
+    const key = "bat|" + c.bat + "|" + c.run + "|" + (bp ? bp.n : "") + "|" + G.lyonnit + "|" + R.length + "|" + G.jUsed.join(",");
+    if (force || key !== _lastCoachKey) {
+      _lastCoachKey = key;
+      el.className = "open";
+      const runRow = RUN_CALLS.map((r) => '<button class="cpill' + (c.run === r.id ? " on" : "") + '" onclick="pickRun(\'' + r.id + '\')">' + r.ic + " " + r.name + "</button>").join("");
+      el.innerHTML =
+        '<div id="ctimer-wrap"><div id="ctimer" style="width:' + pct + '%"></div></div>' +
+        '<div class="c-hint">' + hint + "</div>" +
+        (jkHtml ? '<div class="crow">' + jkHtml + "</div>" : "") +
+        '<div class="crow">' + runRow + "</div>" +
+        viuhkaSvg(c.bat, c.timer);
+      rsz();
+    } else {
+      const tb = $("ctimer"); if (tb) tb.style.width = pct + "%";
+      const vs = $("vsec"); if (vs) vs.textContent = Math.ceil(c.timer) + "s";
+    }
+  } else if (cF()) {
+    const bp = G.batter;
+    const hint = bp ? "Vastustaja lyö: " + (bp.nn || bp.n) + " " + (bp.tp ? TEMP[bp.tp].ic : "") + " " + ic(bp) + " · " + (R.length ? R.length + " etenijää" : "Tyhjä kenttä") : "Ulkopelin käsky";
+    const key = "fld|" + c.fpre + "|" + c.tpri + "|" + c.ptac + "|" + (bp ? bp.n : "") + "|" + R.length + "|" + (R.some((r) => r.st === "lead") ? 1 : 0);
+    if (force || key !== _lastCoachKey) {
+      _lastCoachKey = key;
+      el.className = "open";
+      const preRow = Object.entries(F_PRESETS).map(([id, pr]) => '<button class="cpill' + (c.fpre === id ? " on" : "") + '" onclick="pickFPre(\'' + id + '\')">' + pr.ic + " " + pr.name + "</button>").join("");
+      const priRow =
+        '<button class="cpill' + (c.tpri === "karki" ? " on" : "") + '" onclick="pickTPri(\'karki\')">🎯 Polta kärki / koti</button>' +
+        '<button class="cpill' + (c.tpri === "varma" ? " on" : "") + '" onclick="pickTPri(\'varma\')">🛡 Varma palo</button>';
+      const tacRow = P_TACTICS.map((pt) => '<button class="cbtn' + (c.ptac === pt.id ? " rec" : "") + '" style="background:' + pt.col + '" onclick="pickPTac(\'' + pt.id + '\')">' + pt.ic + " " + pt.name + "</button>").join("");
+      el.innerHTML =
+        '<div id="ctimer-wrap"><div id="ctimer" style="width:' + pct + '%"></div></div>' +
+        '<div class="c-hint">' + hint + "</div>" +
+        '<div class="crow">' + preRow + "</div>" +
+        '<div class="crow">' + priRow + "</div>" +
+        '<div class="crow">' + tacRow + "</div>";
+      rsz();
+    } else {
+      const tb = $("ctimer"); if (tb) tb.style.width = pct + "%";
+    }
+  }
+}
+function lineupHtml() {
+  let s = '<div style="margin:8px 0 4px"><b>Lyöntijärjestys (Pesäkarhut)</b> ';
+  s += '<button style="padding:2px 6px;font-size:11px;margin-left:4px" onclick="presetLineup(0)">Oletus</button> ';
+  s += '<button style="padding:2px 6px;font-size:11px" onclick="presetLineup(1)">Nopeat kärkeen</button></div>';
+  T[0].pl.forEach((p, i) => {
+    s += '<div class="lu-row"><span><b>' + (i + 1) + ".</b> " + (p.nn ? p.nn + " " : "") + p.n + " " + (p.tp ? TEMP[p.tp].ic : "") + " " + ic(p) + '</span><span class="lu-btns">' +
+      (i > 0 ? '<button onclick="moveLineup(' + i + ',-1)">▲</button>' : "") +
+      (i < 8 ? '<button onclick="moveLineup(' + i + ',1)">▼</button>' : "") + "</span></div>";
+  });
+  return s;
+}
+window.moveLineup = (i, d) => {
+  const j = i + d; if (j < 0 || j >= 9) return;
+  const a = T[0].pl; [a[i], a[j]] = [a[j], a[i]];
+  const b = $("lu-box"); if (b) b.innerHTML = lineupHtml();
+};
+window.presetLineup = (kind) => {
+  const a = T[0].pl;
+  if (kind === 0) a.sort((x, y) => DEF_ORDER.indexOf(x.n) - DEF_ORDER.indexOf(y.n));
+  else { const sc = (p) => (has(p, "N") ? 4 : 0) + (has(p, "T") ? 2 : 0) + (has(p, "K") ? 1 : 0); a.sort((x, y) => sc(y) - sc(x)); }
+  const b = $("lu-box"); if (b) b.innerHTML = lineupHtml();
+};
 function makeF(t) {
   const pl = t.pl.slice(),
     out = [];
@@ -338,20 +714,49 @@ function newGame() {
     t.next = 0;
     t.runs = [];
   });
-  G = { pi: 0, half: 0, stage: "n", over: false, play: 0 };
+  G = { pi: 0, half: 0, stage: "n", over: false, play: 0, stats: {}, moments: [], call: null };
+  updCoachUI(true);
   ov(
-    '<h2>Pesäpallo</h2>Sinä: <b style="color:#90caf9">Pesäkarhut</b> (kotijoukkue, aloittaa ulkovuorossa).<br>Ottelu: 2 jaksoa × ' +
+    '<h2>Pesäpallo – Pelinjohtaja</h2>Sinä johdat <b style="color:#90caf9">Pesäkarhuja</b> viuhkalla (kotijoukkue, aloittaa ulkovuorossa).<br>Ottelu: 2 jaksoa × ' +
       VP +
       " vuoroparia, tasatilanteessa supervuoropari ja kotiutuskilpailu." +
       '<div id="dfb">' +
       diffHtml() +
+      '</div><div id="lu-box">' +
+      lineupHtml() +
       "</div>" +
-      help() +
+      coachHelp() +
       roster(),
-    "Aloita",
-    startHalf,
+    MODE === "practice" ? "Aloita harjoitus" : "Aloita ottelu (Pelinjohtaja)",
+    () => {
+      if (!Q.has("practice")) MODE = "coach";
+      startHalf();
+    },
+    MODE === "practice" ? "Pelinjohtaja-ottelu" : "Harjoitus (suora ohjaus)",
+    () => {
+      MODE = MODE === "practice" ? "coach" : "practice";
+      startHalf();
+    },
   );
   diffBox = $("dfb");
+}
+function coachHelp() {
+  return (
+    "<p><b>Viuhka (sisävuoro):</b> Valitse ennen syöttöä <b>etenijäkäsky</b> (Paikallaan, Lähtö, Kärkky, Merkki) ja napauta <b>viuhkan väriä</b>:</p>" +
+    '<div style="font-size:12px;margin:-4px 0 8px">' +
+    BAT_CALLS.map(
+      (c) =>
+        '<div><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:' +
+        c.col +
+        ';margin-right:5px"></span><b>' +
+        c.name +
+        "</b> – " +
+        c.desc +
+        "</div>",
+    ).join("") +
+    "</div>" +
+    "<p><b>Ulkovuoro:</b> Aseta <b>sijoittelu</b> (Normaali, Syvä, Ahdas, Poltto-3), valitse <b>polttoprioriteetti</b> (Kärki/koti tai Varma palo) ja käske lukkarin <b>syöttö</b> (Perus, Korkea, Matala, Hämäys). Pelaajat toteuttavat merkit taitojensa ja luonteensa mukaan (🔥 tulinen hakee isoa, 🧊 rauhallinen suorittaa varmasti). Jos et napauta ajoissa, oletusmerkki lähtee automaattisesti.</p>"
+  );
 }
 function help() {
   return "<p><b>Ulkovuoro:</b> <b>napauta</b> kenttää → normaali syöttö. <b>Pyyhkäise ylös</b> → pyyhkäisyn pituus määrää syötön korkeuden: lyhyt näpäytys = matala syöttö (alle säännön rajan – metri lukkarin pään yli – lyömättä jätetty on <b>väärä</b>), pitkä = korkea syöttö. Matalaa on vaikeampi lyödä hyvin. <b>Nopea ylös–alas-nykäisy</b> = <b>hämäys</b>: lukkari aloittaa syöttöliikkeen mutta ei syötä; paina sitten (1 s sisällä) pesää → polttoheitto (mittari toimii kuten aina). Hämäys voi saada kärkkyjän lähtemään. Jos heittoa ei tule 1 s sisällä, hämäys tuomitaan <b>vääräksi</b> syötöksi. <b>Paina ja pidä</b> pesää tai toista pelaajaa (voit aloittaa jo ennen kuin pallo on omalla pelaajalla): vapauta kun mittari on vihreällä. Liian lyhyt = hidas heitto, liian pitkä = epätarkka. Jos vapautat ennen kiinniottoa, heitto lähtee heti kiinnioton jälkeen (keltainen rengas kohteessa). Pallo pesällä ennen etenijää = palo. <b>Kärkkyjät:</b> lukkari ei saa ottaa omaa syöttöään kiinni ilmasta. Kun vastustajan etenijä on irti pesästä, paina ja pidä pesää: <i>ennen syöttöä</i> lukkari heittää heti; <i>syötön aikana</i> mittari latautuu ja heitto lähtee, kun lukkari on nostanut lautaselle pudonneen pallon (n. 0,25 s). Kärkkyjälle tulee <b>palo</b>, jos pallo on hänen lähtöpesällään ennen kuin hän palaa pesälle, tai seuraavalla pesällä ennen kuin hän ehtii sinne.</p><p><b>Sisävuoro:</b> lukkari syöttää itse. <b>Napauta kohtaa, johon haluat lyödä</b>, kun pallo putoaa lautaselle (rengas vihertää). <b>Jokerit</b> (J1–J3, yläpalkki): vaihda lyöjä jokeriin ennen ensimmäistä syöttöä, kukin kerran vuorossa. Napauta <b>lyöjää</b> lähettääksesi hänet ykköselle ja <b>etenijää</b> lähettääksesi hänet seuraavalle pesälle. Varo lukkarin <b>hämäystä</b>: jos lähdet hämäysliikkeeseen, tulee helposti palo. <b>Kärkkyminen:</b> ennen syöttöä napauta pesällä olevaa etenijää → hän kärkkyy (irti pesästä); napauta uudelleen → hän palaa pesälle. Syötön aikana napauta kärkkyjää → <b>lähtö</b> seuraavalle pesälle. Lukkari saa pallon vasta, kun syöttö on pudonnut lautaselle, ja heittää sitten polttoon; ⚡-juoksija ehtii useimmiten, tavallisella juoksijalla on noin puolet mahdollisuus.</p><p><b>Väärät syötöt:</b> tyhjällä kentällä yksi väärä antaa lyöjälle vapaataipaleen ykköselle; jos lyöjä ei saa sitä (jokeri), kolme väärää vie hänet kakkoselle. Jos väärä syöttö putoaa pelialueen ulkopuolelle, kärkietenijä saa heti vapaataipaleen. Kotiutuskilpailussa kaksi väärää (tai ulos pudonnut väärä) tuo etenijän kotiin ja kolme väärää antaa kaksi juoksua.</p><p><b>Ottelun kulku:</b> 2. jakson aloittaa sisävuorolla se joukkue, joka aloitti 1. jakson ulkona. Jakson viimeisen vuoroparin tasoittava vuoro päättyy heti voittojuoksuun, samoin supervuoropari ja kotiutuskilpailu. Jakso päättyy myös, jos tappiolla olevalla ei ole enää sisävuoroa. Kun lyöjä vaihtuu, pallo käy syöttöoikeuden saamiseksi kenttäpesällä.</p>";
@@ -416,6 +821,9 @@ function startHalf() {
   G.haav = 0;
   G.pairs = 0;
   G.pairScored = false;
+  G.kUsedR = [];
+  G.kUsedB = [];
+  G.call = null;
   R = [];
   G.queue = [];
   for (let i = 0; i < 9; i++) G.queue.push(t.pl[(t.next + i) % 9]);
@@ -463,7 +871,7 @@ function useJoker(i) {
 }
 function aiJoker() {
   const t = T[batT()];
-  if (hB() || G.stage === "k" || !G.batter || G.batter.j || G.lyonnit > 0)
+  if (hB() || cB() || G.stage === "k" || !G.batter || G.batter.j || G.lyonnit > 0)
     return;
   const pres = R.some((r) => r.base >= 2 && r.st === "safe");
   if (pres && !has(G.batter, "K") && rnd() < 0.5) {
@@ -488,6 +896,32 @@ function startPair() {
     r.p.wy = r.y;
   });
   R = [];
+  const t = T[batT()];
+  const pool = t.pl.concat(t.jk);
+  if (cB()) {
+    const usedR = G.kUsedR || (G.kUsedR = []);
+    const usedB = G.kUsedB || (G.kUsedB = []);
+    let ri = pool.findIndex((p, i) => !usedR.includes(i) && has(p, "N"));
+    if (ri < 0) ri = pool.findIndex((p, i) => !usedR.includes(i));
+    if (ri < 0) ri = 0;
+    let bi = pool.findIndex((p, i) => i !== ri && !usedB.includes(i) && has(p, "K"));
+    if (bi < 0) bi = pool.findIndex((p, i) => i !== ri && !usedB.includes(i));
+    if (bi < 0) bi = (ri + 1) % pool.length;
+    R.push(mkR(pool[ri], 3));
+    G.batter = pool[bi];
+    G.lyonnit = 0;
+    G.vaarat = 0;
+    G.pairScored = false;
+    G.call = G.call || {};
+    G.call.kPick = true;
+    G.call.kBatIdx = bi;
+    G.call.kRunIdx = ri;
+    G.call.decided = false;
+    G.call.timer = 9;
+    G.call.timerMax = 9;
+    updCoachUI(true);
+    return;
+  }
   const a = G.queue.shift();
   G.queue.push(a);
   R.push(mkR(a, 3));
@@ -597,7 +1031,7 @@ function kDecided() {
     left = Math.max(0, 5 - G.pairs);
   return jkScore(op) > jkScore(me) + left;
 }
-function ov(html, btn, cb) {
+function ov(html, btn, cb, btn2, cb2) {
   if (AUTO) {
     cb();
     return;
@@ -609,6 +1043,17 @@ function ov(html, btn, cb) {
     $("ov").style.display = "none";
     cb();
   };
+  const b2 = $("ovb2");
+  if (b2) {
+    if (btn2 && cb2) {
+      b2.style.display = "block";
+      b2.textContent = btn2;
+      b2.onclick = () => {
+        $("ov").style.display = "none";
+        cb2();
+      };
+    } else b2.style.display = "none";
+  }
 }
 function jsum(t, j) {
   let s = 0;
@@ -628,6 +1073,7 @@ function jaksoWins() {
 function endHalf() {
   if (phase === "wait" || phase === "over") return;
   phase = "wait";
+  updCoachUI(true);
   hold = null;
   if (G.half === 0 && jaksoDecided()) {
     G.skipRest = true;
@@ -727,6 +1173,48 @@ function finish(w, note) {
     updHud();
     return;
   }
+  updCoachUI(true);
+  const mHtml =
+    G.moments && G.moments.length
+      ? "<h3 style='margin:10px 0 4px;font-size:14px'>Avainhetket</h3><div style='font-size:12px'>" +
+        G.moments
+          .slice(-6)
+          .map((m) => "• <b>" + m.lbl + ":</b> " + m.text)
+          .join("<br>") +
+        "</div>"
+      : "";
+  const sArr = Object.values(G.stats || {}).filter(
+    (x) => x.runs || x.rbi || x.hits || x.kopit || x.palot,
+  );
+  sArr.sort(
+    (a, b) =>
+      b.runs + b.rbi * 1.2 + b.kopit * 0.5 - (a.runs + a.rbi * 1.2 + a.kopit * 0.5),
+  );
+  const sHtml = sArr.length
+    ? "<h3 style='margin:10px 0 4px;font-size:14px'>Pelaajatilastot</h3><table><tr><td><b>Pelaaja</b></td><td>T</td><td>L</td><td>O</td><td>K</td><td>P</td></tr>" +
+      sArr
+        .slice(0, 10)
+        .map(
+          (x) =>
+            "<tr><td style='color:" +
+            (x.t === 0 ? "#90caf9" : "#ef9a9a") +
+            "'>" +
+            (x.p.nn || x.p.n) +
+            "</td><td>" +
+            x.runs +
+            "</td><td>" +
+            x.rbi +
+            "</td><td>" +
+            x.hits +
+            "</td><td>" +
+            x.kopit +
+            "</td><td>" +
+            x.palot +
+            "</td></tr>",
+        )
+        .join("") +
+      "</table><div style='font-size:10px;opacity:.75;margin-top:2px'>T=Tuodut · L=Lyödyt · O=Lyönnit · K=Kopit · P=Poltot</div>"
+    : "";
   ov(
     "<h2>Ottelu päättyi</h2>" +
       note +
@@ -737,7 +1225,9 @@ function finish(w, note) {
       ", juoksut " +
       tot(0) +
       "–" +
-      tot(1),
+      tot(1) +
+      mHtml +
+      sHtml,
     "Uusi ottelu",
     newGame,
   );
@@ -747,11 +1237,15 @@ const MINH = 4.6,
   NORMH = 11;
 function aiApex() {
   const L = F[0].p,
-    ok = has(L, "L");
-  if (R.length && G.vaarat === 0 && rnd() < 0.1) return 3 + rnd() * 1.2;
-  if (R.some((r) => r.st === "lead") && rnd() < 0.3)
+    ok = has(L, "L"),
+    pt = G.call ? G.call.ptac : "perus";
+  if (pt === "korkea") return 13.0 + rnd() * 2.4;
+  if (pt === "matala") return (ok ? 4.55 : 4.25) + rnd() * 1.35;
+  if (pt === "hamays") return (ok ? 4.9 : 5.1) + rnd() * 2.0;
+  if (R.length && G.vaarat === 0 && rnd() < 0.08) return 3.2 + rnd() * 1.1;
+  if (R.some((r) => r.st === "lead") && rnd() < 0.28)
     return (ok ? 4.8 : 5.1) + rnd() * 1.2;
-  return rnd() < 0.15 ? 12.5 + rnd() * 2.5 : 8.5 + rnd() * 3.5;
+  return rnd() < 0.15 ? 12.2 + rnd() * 2.2 : 8.6 + rnd() * 3.2;
 }
 function doPitch(ap) {
   queued = null;
@@ -853,12 +1347,15 @@ function predictPick(b0) {
 }
 function aiAim() {
   const p = G.batter;
-  const deep = G.lyonnit >= 2 || (has(p, "K") ? rnd() < 0.6 : rnd() < 0.3);
+  if (!p) return { x: 42.5, y: 82 };
+  const bc = G.call ? G.call.bat : "varma";
+  const deep = bc === "kova" || bc === "koppi" || (bc !== "napy" && bc !== "pomppu" && (G.lyonnit >= 2 || (has(p, "K") ? rnd() < 0.55 : rnd() < 0.28)));
   let best = null,
     bd = -1;
-  for (let i = 0; i < (has(p, "T") ? 7 : 4); i++) {
-    const c = aiAim1(p, deep);
-    if (!legalLanding(c.x, c.y) && rnd() < 0.85) {
+  const tries = has(p, "T") ? 6 : 3;
+  for (let i = 0; i < tries; i++) {
+    const c = aiAim1(p, deep, bc);
+    if (!legalLanding(c.x, c.y) && rnd() < (bc === "varma" ? 0.86 : 0.78)) {
       i--;
       continue;
     }
@@ -868,15 +1365,24 @@ function aiAim() {
       best = c;
     }
   }
-  return best;
+  return best || { x: 42.5, y: 82 };
 }
-function aiAim1(p, deep) {
+function aiAim1(p, deep, bc) {
+  if (bc === "pomppu") return { x: 15 + rnd() * 19, y: 78 + rnd() * 30 };
+  if (bc === "napy") return { x: 25 + rnd() * 34, y: 118 + rnd() * 19 };
+  if (bc === "koppi") return { x: 16 + rnd() * 53, y: 12 + rnd() * 26 };
+  if (bc === "kova") {
+    return {
+      x: rnd() < 0.48 ? (rnd() < 0.5 ? XL + 1 : XR - 1) + (rnd() - 0.5) * 8 : XL + 4 + rnd() * (XR - XL - 8),
+      y: 8 + rnd() * 48,
+    };
+  }
   return {
     x:
-      rnd() < 0.35
-        ? (rnd() < 0.5 ? XL : XR) + (rnd() - 0.5) * 9
-        : XL + 3 + rnd() * (XR - XL - 6),
-    y: deep ? 10 + rnd() * 60 : 70 + rnd() * 45,
+      rnd() < 0.32
+        ? (rnd() < 0.5 ? XL : XR) + (rnd() - 0.5) * 8
+        : XL + 4 + rnd() * (XR - XL - 8),
+    y: deep ? 18 + rnd() * 55 : 66 + rnd() * 42,
   };
 }
 function doSwing(q, aim) {
@@ -893,19 +1399,66 @@ function doSwing(q, aim) {
     return useLyonti();
   }
   G.lyonnit++;
-  if ((ball.apex || NORMH) < 6) q *= 0.8;
-  const pw = has(p, "K") ? 1 : 0.6,
+  G.lastBatter = p;
+  const bc = !hB() && G.call ? G.call.bat : null;
+  const fp = G.call ? G.call.fpre : "norm";
+  const pt = G.call ? G.call.ptac : "perus";
+  if ((ball.apex || NORMH) < 6) q *= 0.82;
+  let pw = has(p, "K") ? 1 : 0.6,
     acc = has(p, "T") ? 0.45 : 1;
+  if (bc) {
+    const tp = p.tp;
+    if (tp === "tulinen") {
+      if (bc === "kova") { q += 0.04; pw += 0.08; }
+      acc *= 1.16;
+    } else if (tp === "rauhallinen") {
+      if (bc === "varma" || bc === "pomppu" || bc === "napy") q += 0.03;
+      acc *= 0.88;
+    } else if (tp === "vitsailija") {
+      if (bc === "napy") q += 0.05;
+    } else if (tp === "johtaja") {
+      if (G.palot === 2 || R.some((r) => r.base >= 2)) q += 0.04;
+    }
+    if (bc === "varma") { q += 0.02; acc *= 0.88; }
+    if (bc === "pomppu") { acc *= 0.94; }
+    if (bc === "kova") { q -= 0.06; pw += 0.12; acc *= 1.24; }
+    if (bc === "napy") { q -= 0.02; acc *= 0.9; }
+    if (bc === "napy" && fp === "syva") q += 0.09;
+    if (bc === "napy" && fp === "ahdas") q -= 0.14;
+    if (bc === "kova" && fp === "ahdas") { q += 0.08; pw += 0.08; }
+    if (bc === "kova" && fp === "syva") q -= 0.1;
+    if (bc === "pomppu" && fp === "poltto3") q -= 0.11;
+    if (bc === "pomppu" && fp === "syva") q += 0.05;
+    if (pt === "matala" && bc === "kova") q -= 0.08;
+    if (pt === "korkea" && (bc === "napy" || bc === "pomppu")) q -= 0.07;
+    q = clamp(q, 0.08, 1);
+  }
   let dx = aim.x - PLATE.x,
     dy = Math.min(aim.y - PLATE.y, -8),
     ang = Math.atan2(dy, dx) + (rnd() - 0.5) * (0.12 + (1 - q) * 0.9) * acc;
-  let mis = (q < 0.55 && rnd() < 0.35) || rnd() < 0.025;
+  let misBase = bc === "varma" ? 0.28 : bc === "kova" ? 0.46 : 0.36;
+  if (p.tp === "rauhallinen") misBase *= 0.82;
+  let mis = (q < 0.55 && rnd() < misBase) || rnd() < (bc === "varma" ? 0.018 : 0.03);
   let dist = mis
     ? 1 + rnd() * 4
     : Math.min(Math.hypot(dx, dy), 55 + 95 * pw * (0.45 + 0.55 * q)) *
       (1 + (rnd() - 0.5) * (0.15 + (1 - q) * 0.5) * acc);
-  const low = rnd() < (has(p, "T") ? 0.6 : 0.5),
-    vh = low ? 2.5 + rnd() * 5 : 12 + rnd() * 12,
+  if (bc === "varma" && !mis) dist *= 0.82;
+  if (bc === "napy" && !mis) dist = clamp(dist, 12, 28);
+  if (bc === "pomppu" && !mis) dist = Math.min(dist, 68);
+  if (bc === "kova" && !mis) dist *= 1.04;
+  const lowP =
+    bc === "napy" ? 0.86 :
+    bc === "pomppu" ? 0.64 :
+    bc === "koppi" ? 0.06 :
+    bc === "varma" ? 0.48 :
+    bc === "kova" ? 0.35 :
+    (has(p, "T") ? 0.6 : 0.5);
+  const low = rnd() < lowP,
+    vh =
+      bc === "napy" && low ? 1.6 + rnd() * 2.4 :
+      bc === "koppi" && !low ? 16 + rnd() * 8 :
+      low ? 2.5 + rnd() * 5 : 12 + rnd() * 12,
     t = (2 * vh) / 40,
     v = Math.min(dist / (low ? t + 0.32 : t), 32 + 42 * pw * (0.4 + 0.6 * q));
   ball = {
@@ -925,7 +1478,19 @@ function doSwing(q, aim) {
   G.playT = 0;
   G.endT = 0;
   G.aiRunT = 0;
-  say(q > 0.75 ? "Hyvä lyönti!" : "Lyönti");
+  const bcObj = bc ? BAT_CALLS.find((x) => x.id === bc) : null;
+  let hitMsg = q > 0.75 ? "Hyvä lyönti!" : "Lyönti";
+  if (bcObj && !AUTO) {
+    if (bc === "napy" && fp === "syva" && q > 0.6) hitMsg = "Näpy syvän eteen!";
+    else if (bc === "napy" && fp === "ahdas" && q < 0.5) hitMsg = "Ahdas kenttä haistoi näpyn!";
+    else if (bc === "pomppu" && q > 0.65) hitMsg = "Pomppu kolmosväliin!";
+    else if (bc === "kova" && q > 0.72) hitMsg = "Kova läpilyönti!";
+    else if (bc === "koppi") hitMsg = "Korkea koppi taakse!";
+    else hitMsg = bcObj.short + (q > 0.7 ? " – hyvä!" : "");
+  }
+  say(hitMsg);
+  const rSt = stRec(batT(), p);
+  if (rSt && !mis) rSt.hits++;
   const forced = G.lyonnit >= 3 && G.stage !== "k",
     lt = t + 0.3,
     land = {
@@ -934,19 +1499,25 @@ function doSwing(q, aim) {
     };
   const pk = predictPick(ball);
   window.__pk = pk;
+  const rc = !hB() && G.call ? G.call.run : "lahto";
   const ok = (from, sp) => {
-    if (!low && rnd() < 0.85) return false;
+    if (rc === "paikallaan" && from > 0) return false;
+    if (rc === "kotiin" && from > 0 && bc !== "koppi") {
+      if (!low && rnd() < 0.45) return false;
+    } else if (!low && rnd() < 0.85) return false;
     const nb = B[(from + 1) % 4],
       lg = legLen(from, (from + 1) % 4),
       ballT = pk.t + 0.25 + 0.35 + d2(pk, nb) / TS + 0.08,
       runT = lg / sp - (from ? 1.4 : 0);
-    return runT < ballT * (G.stage === "k" ? 1.15 : 1) * (0.85 + rnd() * 0.25);
+    const mult = (G.stage === "k" ? 1.15 : 1) * (rc === "kotiin" ? 1.12 : 1);
+    return runT < ballT * mult * (0.85 + rnd() * 0.25);
   };
   if (!hB())
     R.slice()
       .sort((a, b) => b.base - a.base)
       .forEach((r) => {
-        if (r.st === "safe" && ok(r.base, r.sp * 1.5)) send(r);
+        if (r.st === "safe" && (ok(r.base, r.sp * 1.5) || (bc === "koppi" && rc === "kotiin" && r.base === 3)))
+          send(r);
       });
   if (forced) batterRun();
   else if (!hB() && G.stage !== "k" && ok(0, has(p, "N") ? 16 : 14) && !occ(1))
@@ -1244,7 +1815,10 @@ function feint() {
   G.feint = { t: 0, ai: !hF(), done: false };
   if (!hB())
     R.forEach((r) => {
-      if (r.st === "lead" && rnd() < (has(r.p, "N") ? 0.2 : 0.55)) {
+      let fp = has(r.p, "N") ? 0.22 : 0.55;
+      if (G.call && G.call.ptac === "hamays") fp += 0.15;
+      if (F[0] && F[0].p && F[0].p.tp === "vitsailija") fp += 0.1;
+      if (r.st === "lead" && rnd() < fp) {
         r.fooled = 0.12 + rnd() * 0.15;
       }
     });
@@ -1290,28 +1864,39 @@ function feintFault() {
 }
 function aiKark() {
   if (hB() || G.stage === "k") return;
+  const rc = G.call ? G.call.run : "lahto";
+  if (rc === "paikallaan") return;
   R.forEach((r) => {
+    const can3 = rc === "karkky";
     if (
       r.st === "safe" &&
       r.base > 0 &&
-      r.base < 3 &&
-      !occ(r.base + 1, r) &&
-      rnd() < (has(r.p, "N") ? 0.6 : 0.3)
-    )
-      kark(r);
+      (r.base < 3 || can3) &&
+      !occ((r.base + 1) % 4, r)
+    ) {
+      const pr =
+        rc === "karkky" ? 0.85 :
+        (has(r.p, "N") ? 0.55 : 0.25);
+      if (rnd() < pr) kark(r);
+    }
   });
 }
 function aiSteal() {
   if (hB()) return;
+  const rc = G.call ? G.call.run : "lahto";
+  if (rc === "paikallaan") return;
   R.forEach((r) => {
     if (r.st !== "lead") return;
     const tr = 0.25 + ((0.88 - r.prog) * legLen(r.from, r.to)) / r.sp,
       est = 1.5 + 0.3 + d2(F[0], B[r.to]) / TS + 0.12;
-    const p =
+    let p =
       (has(r.p, "N") ? 0.22 : 0.09) *
       (G.lyonnit >= 2 ? 1.6 : 1) *
       (R.length > 1 ? 0.7 : 1);
-    if (tr < est * (0.92 + rnd() * 0.16) && rnd() < p) steal(r);
+    if (r.p.tp === "vitsailija") p *= 1.2;
+    if (rc === "karkky") p = Math.min(0.65, p * 2.4);
+    if (r.from === 3) p *= 0.4;
+    if (tr < est * (rc === "karkky" ? 1.05 : 0.92 + rnd() * 0.16) && rnd() < p) steal(r);
   });
 }
 function batterRun() {
@@ -1328,8 +1913,14 @@ function batterRun() {
   G.batter = null;
 }
 const SPOT = { x: 39, y: 153.5 },
-  qslot = (i) => ({ x: 52 + i * 2.6, y: 157 }),
-  hslot = (i) => ({ x: 33 - i * 2.6, y: 157 });
+  qslot = (i) =>
+    i < 5
+      ? { x: 52.5 + i * 6.0, y: 155.0 - i * 1.4 }
+      : { x: 55.5 + (i - 5) * 6.0, y: 159.2 - (i - 5) * 1.1 },
+  hslot = (i) => ({
+    x: 30.5 - (i % 4) * 6.0,
+    y: 155.0 - Math.floor(i / 4) * 4.8 - (i % 4) * 1.0,
+  });
 function leave(r, out) {
   R.splice(R.indexOf(r), 1);
   r.p.wx = r.x;
@@ -1420,6 +2011,7 @@ function toReturn() {
 function snapAll() {
   G.sr = null;
   G.srPend = false;
+  initPreCall();
   F.forEach((f) => {
     f.x = f.hx;
     f.y = f.hy;
@@ -1428,6 +2020,7 @@ function snapAll() {
   resetBall();
   phase = "pre";
   G.preT = 0;
+  updCoachUI(true);
 }
 function palo(r) {
   leave(r, true);
@@ -1435,6 +2028,11 @@ function palo(r) {
     G.palot++;
     G.queue.push(r.p);
   }
+  if (ball && ball.hold && ball.hold.p) {
+    const fs = stRec(fieldT(), ball.hold.p);
+    if (fs) fs.palot++;
+  }
+  if (r.to === 0) addMoment("Poltto kotipesään: " + (r.p.nn || r.p.n) + " paloi!");
   say("PALO! " + r.p.n);
   if (G.palot >= 3) G.endPalo = 0.9;
 }
@@ -1596,7 +2194,9 @@ function recvThrow(t, land) {
 function aiThrow(h) {
   let best = null,
     bs = -1e9;
-  const PR = [0.6, 0, 0.2, 0.4];
+  const tp = G.call ? G.call.tpri : "karki";
+  const PR = tp === "varma" ? [0.35, 0.15, 0.2, 0.25] : [0.95, 0, 0.25, 0.55];
+  const mMin = tp === "varma" ? -0.02 : -0.09;
   R.forEach((r) => {
     if (r.st !== "run" || r.free) return;
     const bp = B[r.to],
@@ -1613,7 +2213,7 @@ function aiThrow(h) {
       rc = nearF(bp, h);
     if (d2(rc, bp) - 9 > rc.sp * tb) return;
     const m = tr - tb;
-    if (m > -0.05 && m + PR[r.to] > bs) {
+    if (m > mMin && m + PR[r.to] > bs) {
       bs = m + PR[r.to];
       best = { b: r.to };
     }
@@ -1626,7 +2226,10 @@ function aiThrow(h) {
   const sw = h.sw,
     m = (sw[0] + sw[1]) / 2,
     sp =
-      (sw[1] - sw[0]) * (has(h.p, "H") ? 0.8 : 1.3) * (hB() ? 1 : DF().asp);
+      (sw[1] - sw[0]) *
+      (has(h.p, "H") ? 0.8 : 1.3) *
+      (tp === "varma" ? 0.85 : 1) *
+      (hB() ? 1 : DF().asp);
   throwTo(
     { x: B[best.b].x, y: B[best.b].y, base: best.b },
     clamp(m + (rnd() - 0.5) * 2 * sp, 0, 1),
@@ -1656,17 +2259,45 @@ function step(dt) {
     }
     if (!hF()) G.aiD = 0.05;
   }
-  if (phase === "pre") feintStep(dt);
-  if (!hF() && phase === "pre" && !G.feint) aiLukkari(dt);
-  if (phase === "pre" && G.preT > 0.03 && G.karkP !== G.play) {
+  if (phase === "pre") {
+    feintStep(dt);
+    F.forEach((f, i) => {
+      if (i === 0) return;
+      const dx = f.hx - f.x,
+        dy = f.hy - f.y,
+        l = Math.hypot(dx, dy);
+      if (l > 0.2) {
+        const mv = Math.min(l, f.sp * 0.9 * dt);
+        f.x += (dx / l) * mv;
+        f.y += (dy / l) * mv;
+      }
+    });
+  }
+  if (!hF() && phase === "pre" && !G.feint && (!cF() || (G.call && G.call.decided))) aiLukkari(dt);
+  if (phase === "pre" && G.preT > 0.03 && G.karkP !== G.play && (!cB() || (G.call && G.call.decided))) {
     G.karkP = G.play;
     aiKark();
   }
   if (phase === "pre" && batterReady()) {
-    G.preT += dt;
-    if (!hF() && !G.feint && G.preT > (AUTO ? 0.3 : 1.4) && settled())
-      doPitch();
-    if (hF() && AUTO && settled()) doPitch();
+    if (!G.call) initPreCall();
+    if ((cB() || cF()) && !G.call.decided && !G.feint) {
+      G.call.timer -= dt;
+      if (G.call.timer <= 0) {
+        if (G.call.kPick) confirmKPair();
+        else commitCoachCall();
+      }
+    } else {
+      G.preT += dt;
+      if (!hF() && !G.feint && G.preT > (AUTO ? 0.3 : (cB() || cF()) ? 0.35 : 1.4) && settled()) {
+        if (G.call && G.call.ptac === "hamays" && R.some((r) => r.st === "lead") && G.fT !== G.play) {
+          G.fT = G.play;
+          feint();
+        } else {
+          doPitch();
+        }
+      }
+      if (hF() && AUTO && settled()) doPitch();
+    }
   }
   if (phase === "dead") {
     if ((G.dead -= dt) <= 0) toReturn();
@@ -1894,6 +2525,8 @@ function step(dt) {
         const hv = R.filter((r) => r.st === "run" && !r.free);
         hv.forEach((r) => (r.pend = true));
         G.koppi = true;
+        const ks = stRec(fieldT(), f.p);
+        if (ks) ks.kopit++;
         say(
           "KOPPI!" +
             (hv.length
@@ -1918,6 +2551,7 @@ function step(dt) {
       ) {
         phase = "pre";
         G.preT = 0;
+        initPreCall();
       }
     } else if ((G.retWait += dt) > 0.3) {
       G.retWait = 0;
@@ -2023,6 +2657,13 @@ function step(dt) {
       if (r.to === 0) {
         leave(r);
         score();
+        const rs = stRec(batT(), r.p);
+        if (rs) rs.runs++;
+        if (b.hit && G.lastBatter) {
+          const bs = stRec(batT(), G.lastBatter);
+          if (bs) bs.rbi++;
+        }
+        addMoment("Juoksu: " + (r.p.nn || r.p.n) + (b.hit && G.lastBatter && G.lastBatter !== r.p ? " (löi " + (G.lastBatter.nn || G.lastBatter.n) + ")" : ""));
         if (G.stage !== "k") G.queue.push(r.p);
         say("JUOKSU! " + r.p.n);
         continue;
@@ -2031,6 +2672,9 @@ function step(dt) {
       r.base = r.to;
       if (r.bat && r.playId === G.play && r.to === 3 && b.hit) {
         score();
+        const ks = stRec(batT(), r.p);
+        if (ks) { ks.runs++; ks.rbi++; ks.kunnari++; }
+        addMoment("KUNNARI! " + (r.p.nn || r.p.n) + " kiersi kentän!");
         say("KUNNARI! " + r.p.n);
       }
       r.bat = false;
@@ -2582,7 +3226,7 @@ $("rs").onclick = () => {
 $("rb").onclick = () => {
   const ph = phase;
   phase = phase === "over" ? "over" : "wait";
-  ov("<h2>Kokoonpanot</h2>" + '<div id="dfb">' + diffHtml() + "</div>" + roster() + help(), "Sulje", () => {
+  ov("<h2>Kokoonpanot & Ohjeet</h2>" + '<div id="dfb">' + diffHtml() + "</div>" + (MODE === "coach" ? coachHelp() : help()) + roster(), "Sulje", () => {
     diffBox = null;
     phase = ph;
   });
@@ -3535,15 +4179,16 @@ let lt = performance.now(),
 function frame(dt) {
   if (hold) hold.t += dt;
   if (tapMark) tapMark.t -= dt;
-  for (let i = 0; i < SPEED; i++) step(dt);
+  for (let i = 0; i < USPEED; i++) step(dt);
 }
 (function loop(n) {
   const dt = Math.min(0.05, (n - lt) / 1000);
   lt = n;
   lifeFrame(dt);
-  if ((hudT += dt) > 0.2) {
+  if ((hudT += dt) > 0.15) {
     hudT = 0;
     updHud();
+    updCoachUI(false);
   }
   draw();
   requestAnimationFrame(loop);

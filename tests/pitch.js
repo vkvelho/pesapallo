@@ -1,5 +1,5 @@
 const pp=require('puppeteer-core');(async()=>{const br=await pp.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox'],headless:'new'});
-const pg=await br.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));await pg.goto('http://localhost:8787/');await pg.click('#ovb');
+const pg=await br.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));await pg.goto('http://localhost:8787/?practice');await pg.click('#ovb');
 const res=await pg.evaluate(()=>{const out={};const ev=(x,y)=>({preventDefault(){},clientX:x*S+OX,clientY:y*S+OY});const fr=n=>{for(let i=0;i<n;i++)frame(1/60)};
  let msgs=[];const s0=say;window.say=m=>{msgs.push(m);s0(m)};
  const prep=()=>{snapAll();R=[];G.palot=0;G.vaarat=0;G.lyonnit=0;phase='pre';G.preT=0;G.karkP=G.play;G.feint=null;msgs=[]};
