@@ -29,6 +29,22 @@ button{font:inherit;border:0;border-radius:6px;padding:4px 9px;background:#fff;c
 .lu-row{display:flex;align-items:center;justify-content:space-between;padding:3px 4px;border-bottom:1px solid rgba(255,255,255,.1);font-size:12px}
 .lu-btns button{padding:2px 7px;font-size:11px;margin-left:3px;background:rgba(255,255,255,.2);color:#fff}
 .c-hint{font-size:11px;color:#ffe082;text-align:center;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#coach.open.ulko{border-top:3px solid #64b5f6}#coach.open.sisa{border-top:3px solid #ffb74d}
+.cphase{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:1px 0 2px;line-height:1.15;white-space:nowrap;overflow:hidden}
+.cphase b{font-size:14px;letter-spacing:.3px}.cphase.ulko b{color:#90caf9}.cphase.sisa b{color:#ffcc80}
+.cphase span{font-size:11px;opacity:.9}
+.cinfo{font-size:11px;text-align:center;margin:0 0 3px;color:#cfd8dc;font-style:italic;line-height:1.25;min-height:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cinfo.expl{font-style:normal;color:#fff;background:rgba(255,255,255,.1);border-radius:6px;padding:1px 4px}
+.clrow{display:flex;gap:4px;align-items:center;margin-bottom:3px}
+.clrow:last-child{margin-bottom:0}
+.clab{flex:0 0 62px;font-size:9.5px;line-height:1.05;font-weight:700;color:#ffe082;text-align:right;opacity:.95}
+.clrow .crow{flex:1;min-width:0;margin-bottom:0}
+.clrow .cpill{padding:5px 1px;font-size:10.5px;letter-spacing:-.1px}
+.clrow .vwrap{flex:1;min-width:0}
+#chint{position:fixed;left:10px;right:10px;z-index:6;display:none;background:#2b1a10;border:2px solid #ffcc80;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+#chint.ulko{border-color:#90caf9}#chint b.t{display:block;font-size:15px;margin-bottom:3px}
+#chint.ulko b.t{color:#90caf9}#chint.sisa b.t{color:#ffcc80}
+#chint button{margin-top:8px;width:100%;padding:8px;font-size:14px}
 .kp-sel{display:flex;gap:6px;margin:4px 0}.kp-col{flex:1;min-width:0;background:rgba(255,255,255,.08);border-radius:8px;padding:5px;font-size:11px}
 .kp-col button{width:100%;margin-top:3px;padding:5px 4px;font-size:11px}
 #ov{position:fixed;inset:0;padding-top:calc(16px + env(safe-area-inset-top))!important;padding-bottom:calc(16px + env(safe-area-inset-bottom))!important;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);z-index:5;padding:16px;box-sizing:border-box}
@@ -38,7 +54,7 @@ button{font:inherit;border:0;border-radius:6px;padding:4px 9px;background:#fff;c
 #jb{display:flex;gap:4px;margin-top:3px}#jb:empty{display:none}#jb button{flex:1;padding:4px 2px}#st{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#info>span:last-child{flex:0 0 auto}</style></head><body>
 <canvas id="c"></canvas>
 <div id="hud"><table id="sb"></table><div id="info"><span id="st"></span><span><button id="spb" onclick="cycleSpeed()">1×</button> <button id="rb">☰</button> <button id="rs">↺</button></span></div><div id="jb"></div></div>
-<div id="msg"></div><div id="coach"></div><div id="ov"><div id="ovc"><div id="ovt"></div><button id="ovb">OK</button><button id="ovb2"></button></div></div>
+<div id="msg"></div><div id="coach"></div><div id="chint"></div><div id="ov"><div id="ovc"><div id="ovt"></div><button id="ovb">OK</button><button id="ovb2"></button></div></div>
 <script>"use strict";
 const VP = 3,
   NP = 2 * VP,
@@ -375,7 +391,7 @@ const F_PRESETS = {
   poltto3: { name: "Poltto-3", ic: "🎯", pos: [[42.5,149],[25,117],[71,89],[12,90],[27,103],[48,108],[35,78],[21,32],[59,33]] },
 };
 const P_TACTICS = [
-  { id: "perus",  name: "Perus",  col: "#2e7d32", ic: "⚾" },
+  { id: "perus",  name: "Perus",  col: "#2e7d32", ic: "" },
   { id: "korkea", name: "Korkea", col: "#1565c0", ic: "⬆️" },
   { id: "matala", name: "Matala", col: "#ef6c00", ic: "⬇️" },
   { id: "hamays", name: "Hämäys", col: "#8e24aa", ic: "🎭" },
@@ -455,6 +471,7 @@ function aiCoachField() {
 }
 function initPreCall() {
   if (!G) return;
+  if (G.callHalf !== G.half) { CEXPL = null; G.callHalf = G.half; }
   const recB = aiCoachBat(), recF = aiCoachField();
   const prevFpre = G.call ? G.call.fpre : "norm";
   const prevTpri = G.call ? G.call.tpri : "karki";
@@ -497,29 +514,31 @@ function commitCoachCall() {
 window.pickBat = (id) => {
   if (!G || !G.call || !cB() || phase !== "pre") return;
   G.call.bat = id;
+  showExpl(id);
   commitCoachCall();
 };
 window.pickRun = (id) => {
   if (!G || !G.call || !cB() || phase !== "pre") return;
   G.call.run = id;
   G.call.timer = Math.max(G.call.timer, 4.5);
-  updCoachUI(true);
+  showExpl(id);
 };
 window.pickFPre = (id) => {
   if (!G || !G.call || !cF() || phase !== "pre") return;
   applyFPre(id, false);
   G.call.timer = Math.max(G.call.timer, 4.5);
-  updCoachUI(true);
+  showExpl(id);
 };
 window.pickTPri = (id) => {
   if (!G || !G.call || !cF() || phase !== "pre") return;
   G.call.tpri = id;
   G.call.timer = Math.max(G.call.timer, 4.5);
-  updCoachUI(true);
+  showExpl(id === "varma" ? "varmaP" : "karki");
 };
 window.pickPTac = (id) => {
   if (!G || !G.call || !cF() || phase !== "pre") return;
   G.call.ptac = id;
+  showExpl(id);
   commitCoachCall();
 };
 window.cycleKPair = (kind) => {
@@ -567,11 +586,84 @@ function viuhkaSvg(selId, secLeft) {
   });
   return '<svg id="vfan" viewBox="0 0 360 134">' + g + '<circle cx="' + cx0 + '" cy="' + cy0 + '" r="' + rIn + '" fill="#2b160c" stroke="#ffeb3b" stroke-width="2"/><text x="' + cx0 + '" y="' + (cy0 - 9) + '" text-anchor="middle" font-size="9" fill="#ffe082" font-weight="700">VIUHKA</text><text id="vsec" x="' + cx0 + '" y="' + (cy0 + 5) + '" text-anchor="middle" font-size="11" fill="#fff" font-weight="700">' + Math.ceil(secLeft) + 's</text></svg>';
 }
+const EXPL = {
+  norm: "Normaali: tasapainoinen sijoittelu – toimii useimpia lyöntejä vastaan.",
+  syva: "Syvä: takakenttä perääntyy – hyvä kovia lyöntejä ja koppeja vastaan, heikko näpyjä vastaan.",
+  ahdas: "Ahdas: pelaajat lähellä – hyvä pomppuja ja näpyjä vastaan, heikko koppeihin ja pitkiin lyönteihin.",
+  poltto3: "Poltto-3: painotus kolmosväliin – auttaa polttamaan etenijöitä, mutta pomppu kolmosväliin vaikeutuu.",
+  karki: "Polta kärki / koti: heitto kärkietenijän pesälle tai kotiin – voi estää juoksun, mutta on riskialttiimpi.",
+  varmaP: "Varma palo: heitto varmimpaan pesään – palo todennäköisempi, mutta kärki voi ehtiä pidemmälle.",
+  perus: "Perus: tavallinen syöttö – ei erityistä riskiä eikä etua.",
+  korkea: "Korkea: korkea syöttö – vaikeuttaa näpyjä ja pomppuja.",
+  matala: "Matala: matala syöttö – vaikeampi lyödä kovaa, mutta liian matala on väärä.",
+  hamays: "Hämäys: lukkari hämää ennen syöttöä – voi houkutella kärkkyjän lähtemään, jolloin hänet voi polttaa.",
+  pomppu: "Pomppu 3-v: matala pomppu kolmosväliin – varma etenijöiden vaihto, heikompi poltto-3-sijoittelua vastaan.",
+  varma: "Varma lyönti: pelaava lyönti aukkoon – vähän laittomia ja hutia.",
+  kova: "Kova läpi: luja lyönti taakse tai rajoille – juoksu- ja kunnarimahdollisuus, mutta epätarkempi. Toimii ahdasta kenttää vastaan.",
+  koppi: "Koppi taakse: korkea koppi takakentälle – voi tuoda juoksun kolmospesältä, mutta koppi haavoittaa etenijät.",
+  napy: "Näpy eteen: lyhyt näpy etukentälle – puree syvään ulkopeliin, heikko ahdasta kenttää vastaan.",
+  paikallaan: "Paikallaan: etenijät pysyvät pesillään – turvallinen, mutta eivät etene.",
+  lahto: "Lähtö: etenijät lähtevät lyönnistä, jos tilanne näyttää hyvältä.",
+  karkky: "Kärkky: etenijät kärkkyvät ja voivat yrittää varastaa seuraavan pesän – varo lukkarin hämäystä.",
+  kotiin: "Merkki: kotiinlähtömerkki – etenijät yrittävät kotiin rohkeammin.",
+  jokeri: "Jokeri: vaihtaa lyöjän ennen ensimmäistä syöttöä – kukin jokeri kerran vuorossa.",
+};
+let CEXPL = null, CEXPL_AT = 0;
+function showExpl(key) {
+  CEXPL = EXPL[key] || null;
+  CEXPL_AT = performance.now();
+  updCoachUI(true);
+}
+function explActive() {
+  if (CEXPL && performance.now() - CEXPL_AT > 2500) CEXPL = null;
+  return CEXPL;
+}
+let HINT = null;
+const HINT_TXT = {
+  ulko: ["ULKOVUORO – sinä johdat kenttää", "Vastustaja lyö, ja sinä johdat ulkopeliä. Valitse <b>kenttäsijoittelu</b> ja <b>polttaminen</b>, ja käynnistä syöttö valitsemalla <b>lukkarin syöttö</b>. Napauta vaihtoehtoa, niin näet mitä se tekee."],
+  sisa: ["SISÄVUORO – sinä johdat lyöntejä", "Sinun joukkueesi lyö. Valitse ensin <b>etenijöiden käsky</b> ja tarvittaessa <b>jokeri</b>, ja anna sitten <b>lyöntimerkki</b> napauttamalla viuhkan väriä. Napauta vaihtoehtoa, niin näet mitä se tekee."],
+};
+function hintSeen(k) { try { return localStorage.getItem("pp_hint_" + k) === "1"; } catch (e) { return false; } }
+function maybeHint() {
+  if (HINT || AUTO || MODE !== "coach" || !G || phase === "wait" || phase === "over") return;
+  const k = cF() ? "ulko" : cB() ? "sisa" : null;
+  if (!k || hintSeen(k) || G["hintShown_" + k]) return;
+  if ($("ov").style.display === "flex") return;
+  const c = G.call;
+  if (phase !== "pre" || !c || c.decided) return;
+  G["hintShown_" + k] = true;
+  HINT = k;
+  const h = $("chint");
+  h.className = k;
+  h.innerHTML = '<b class="t">' + HINT_TXT[k][0] + "</b>" + HINT_TXT[k][1] + '<button onclick="dismissHint()">Selvä</button>';
+  updCoachUI(true);
+  const cb = $("coach").getBoundingClientRect().height || 160;
+  h.style.bottom = cb + 10 + "px";
+  h.style.display = "block";
+}
+window.dismissHint = () => {
+  if (HINT) { try { localStorage.setItem("pp_hint_" + HINT, "1"); } catch (e) {} }
+  HINT = null;
+  $("chint").style.display = "none";
+};
+function phaseHead(k) {
+  return k === "ulko"
+    ? '<div class="cphase ulko"><b>ULKOVUORO</b><span>– sinä johdat kenttää</span></div>'
+    : '<div class="cphase sisa"><b>SISÄVUORO</b><span>– sinä johdat lyöntejä</span></div>';
+}
+function infoLine(txt) {
+  const e = explActive();
+  return '<div class="cinfo' + (e ? " expl" : "") + '" id="cinfo">' + (e || txt) + "</div>";
+}
+function lrow(label, inner, wrap) {
+  return '<div class="clrow"><span class="clab">' + label + '</span><div class="' + (wrap ? "vwrap" : "crow") + '">' + inner + "</div></div>";
+}
 let _lastCoachKey = "";
 function updCoachUI(force) {
   const el = $("coach");
   if (!el) return;
   if (AUTO || MODE !== "coach" || !G || phase === "wait" || phase === "over") {
+    if (HINT && $("chint")) { HINT = null; $("chint").style.display = "none"; }
     if (el.className !== "") { el.className = ""; el.innerHTML = ""; _lastCoachKey = ""; rsz(); }
     return;
   }
@@ -582,9 +674,10 @@ function updCoachUI(force) {
     const rc = RUN_CALLS.find((x) => x.id === c.run) || RUN_CALLS[1];
     const fp = F_PRESETS[c.fpre] || F_PRESETS.norm;
     const pt = P_TACTICS.find((x) => x.id === c.ptac) || P_TACTICS[0];
-    const badge = cB()
-      ? "🪭 " + bc.name + (R.length ? " · " + rc.name : "")
-      : "🛡 " + fp.name + " · " + pt.name + " · " + (c.tpri === "varma" ? "Varma" : "Kärki");
+    const e = explActive();
+    const badge = e ? e : cB()
+      ? '<b style="color:#ffcc80">SISÄVUORO</b> · ' + bc.name + (R.length ? " · " + rc.name : "")
+      : '<b style="color:#90caf9">ULKOVUORO</b> · ' + fp.name + " · " + pt.name + " · " + (c.tpri === "varma" ? "Varma palo" : "Polta kärki");
     const key = "slim|" + badge + "|" + USPEED;
     if (force || key !== _lastCoachKey) {
       _lastCoachKey = key;
@@ -601,10 +694,11 @@ function updCoachUI(force) {
     const key = "kpick|" + c.kBatIdx + "|" + c.kRunIdx + "|" + G.pairs;
     if (force || key !== _lastCoachKey) {
       _lastCoachKey = key;
-      el.className = "open";
+      el.className = "open sisa";
       el.innerHTML =
         '<div id="ctimer-wrap"><div id="ctimer" style="width:' + pct + '%"></div></div>' +
-        '<div class="c-hint">Kotiutuskilpailu – Valitse pari ' + (G.pairs + 1) + '/5</div>' +
+        phaseHead("sisa") +
+        '<div class="cinfo">Kotiutuskilpailu – valitse pari ' + (G.pairs + 1) + '/5: lyöjä ja kolmospesän etenijä</div>' +
         '<div class="kp-sel">' +
         '<div class="kp-col"><b>Lyöjä:</b> ' + (bp.nn || bp.n) + " " + (bp.tp ? TEMP[bp.tp].ic : "") + ic(bp) + '<button onclick="cycleKPair(\'b\')">Vaihda lyöjä ↻</button></div>' +
         '<div class="kp-col"><b>Etenijä (3p):</b> ' + (rp.nn || rp.n) + " " + (rp.tp ? TEMP[rp.tp].ic : "") + ic(rp) + '<button onclick="cycleKPair(\'r\')">Vaihda etenijä ↻</button></div>' +
@@ -618,21 +712,22 @@ function updCoachUI(force) {
   if (cB()) {
     const t = T[0];
     const jkHtml = G.stage !== "k" && G.lyonnit === 0 && G.batter && !G.batter.j
-      ? t.jk.map((j, i) => G.jUsed.includes(i) ? "" : '<button class="cpill" onclick="useJoker(' + i + ');updCoachUI(true)">J' + (i + 1) + " " + (j.nn || "") + " " + ic(j) + "</button>").join("")
+      ? t.jk.map((j, i) => G.jUsed.includes(i) ? "" : '<button class="cpill" onclick="useJoker(' + i + ');showExpl(\'jokeri\')">J' + (i + 1) + " " + (j.nn || "") + " " + ic(j) + "</button>").join("")
       : "";
     const bp = G.batter;
-    const hint = bp ? (bp.nn || bp.n) + " " + (bp.tp ? TEMP[bp.tp].ic + " " + TEMP[bp.tp].n : "") + " " + ic(bp) + " · Lyönti " + Math.min(3, G.lyonnit + 1) + "/3" : "Valitse viuhkamerkki";
-    const key = "bat|" + c.bat + "|" + c.run + "|" + (bp ? bp.n : "") + "|" + G.lyonnit + "|" + R.length + "|" + G.jUsed.join(",");
+    const hint = "Tiedoksi: " + (bp ? "oma lyöjä " + (bp.nn || bp.n) + " " + (bp.tp ? TEMP[bp.tp].ic + " " + TEMP[bp.tp].n : "") + " " + ic(bp) + " · lyönti " + Math.min(3, G.lyonnit + 1) + "/3" : "valitse viuhkamerkki") + (R.length ? " · " + R.length + " etenijää pesillä" : " · pesät tyhjät");
+    const key = "bat|" + c.bat + "|" + c.run + "|" + (bp ? bp.n : "") + "|" + G.lyonnit + "|" + R.length + "|" + G.jUsed.join(",") + "|" + (explActive() || "");
     if (force || key !== _lastCoachKey) {
       _lastCoachKey = key;
-      el.className = "open";
+      el.className = "open sisa";
       const runRow = RUN_CALLS.map((r) => '<button class="cpill' + (c.run === r.id ? " on" : "") + '" onclick="pickRun(\'' + r.id + '\')">' + r.ic + " " + r.name + "</button>").join("");
       el.innerHTML =
         '<div id="ctimer-wrap"><div id="ctimer" style="width:' + pct + '%"></div></div>' +
-        '<div class="c-hint">' + hint + "</div>" +
-        (jkHtml ? '<div class="crow">' + jkHtml + "</div>" : "") +
-        '<div class="crow">' + runRow + "</div>" +
-        viuhkaSvg(c.bat, c.timer);
+        phaseHead("sisa") +
+        infoLine(hint) +
+        (jkHtml ? lrow("Jokerit", jkHtml) : "") +
+        lrow("Etenijät", runRow) +
+        lrow("Lyönti-<br>merkki", viuhkaSvg(c.bat, c.timer), true);
       rsz();
     } else {
       const tb = $("ctimer"); if (tb) tb.style.width = pct + "%";
@@ -640,22 +735,23 @@ function updCoachUI(force) {
     }
   } else if (cF()) {
     const bp = G.batter;
-    const hint = bp ? "Vastustaja lyö: " + (bp.nn || bp.n) + " " + (bp.tp ? TEMP[bp.tp].ic : "") + " " + ic(bp) + " · " + (R.length ? R.length + " etenijää" : "Tyhjä kenttä") : "Ulkopelin käsky";
-    const key = "fld|" + c.fpre + "|" + c.tpri + "|" + c.ptac + "|" + (bp ? bp.n : "") + "|" + R.length + "|" + (R.some((r) => r.st === "lead") ? 1 : 0);
+    const hint = "Tiedoksi: " + (bp ? "vastustajan lyöjä " + (bp.nn || bp.n) + " " + (bp.tp ? TEMP[bp.tp].ic : "") + " " + ic(bp) + " · " + (R.length ? "vastustajalla " + R.length + " etenijää" : "pesät tyhjät") : "vastustaja lyö");
+    const key = "fld|" + c.fpre + "|" + c.tpri + "|" + c.ptac + "|" + (bp ? bp.n : "") + "|" + R.length + "|" + (R.some((r) => r.st === "lead") ? 1 : 0) + "|" + (explActive() || "");
     if (force || key !== _lastCoachKey) {
       _lastCoachKey = key;
-      el.className = "open";
-      const preRow = Object.entries(F_PRESETS).map(([id, pr]) => '<button class="cpill' + (c.fpre === id ? " on" : "") + '" onclick="pickFPre(\'' + id + '\')">' + pr.ic + " " + pr.name + "</button>").join("");
+      el.className = "open ulko";
+      const preRow = Object.entries(F_PRESETS).map(([id, pr]) => '<button class="cpill' + (c.fpre === id ? " on" : "") + '" onclick="pickFPre(\'' + id + '\')">' + pr.name + "</button>").join("");
       const priRow =
-        '<button class="cpill' + (c.tpri === "karki" ? " on" : "") + '" onclick="pickTPri(\'karki\')">🎯 Polta kärki / koti</button>' +
-        '<button class="cpill' + (c.tpri === "varma" ? " on" : "") + '" onclick="pickTPri(\'varma\')">🛡 Varma palo</button>';
-      const tacRow = P_TACTICS.map((pt) => '<button class="cbtn' + (c.ptac === pt.id ? " rec" : "") + '" style="background:' + pt.col + '" onclick="pickPTac(\'' + pt.id + '\')">' + pt.ic + " " + pt.name + "</button>").join("");
+        '<button class="cpill' + (c.tpri === "karki" ? " on" : "") + '" onclick="pickTPri(\'karki\')">Polta kärki / koti</button>' +
+        '<button class="cpill' + (c.tpri === "varma" ? " on" : "") + '" onclick="pickTPri(\'varma\')">Varma palo</button>';
+      const tacRow = P_TACTICS.map((pt) => '<button class="cbtn' + (c.ptac === pt.id ? " rec" : "") + '" style="background:' + pt.col + '" onclick="pickPTac(\'' + pt.id + '\')">' + (pt.ic ? pt.ic + " " : "") + pt.name + "</button>").join("");
       el.innerHTML =
         '<div id="ctimer-wrap"><div id="ctimer" style="width:' + pct + '%"></div></div>' +
-        '<div class="c-hint">' + hint + "</div>" +
-        '<div class="crow">' + preRow + "</div>" +
-        '<div class="crow">' + priRow + "</div>" +
-        '<div class="crow">' + tacRow + "</div>";
+        phaseHead("ulko") +
+        infoLine(hint) +
+        lrow("Kenttä-<br>sijoittelu", preRow) +
+        lrow("Polttaminen", priRow) +
+        lrow("Lukkarin<br>syöttö", tacRow);
       rsz();
     } else {
       const tb = $("ctimer"); if (tb) tb.style.width = pct + "%";
@@ -2281,7 +2377,7 @@ function step(dt) {
   if (phase === "pre" && batterReady()) {
     if (!G.call) initPreCall();
     if ((cB() || cF()) && !G.call.decided && !G.feint) {
-      G.call.timer -= dt;
+      if (!HINT) G.call.timer -= dt;
       if (G.call.timer <= 0) {
         if (G.call.kPick) confirmKPair();
         else commitCoachCall();
@@ -4189,6 +4285,7 @@ function frame(dt) {
     hudT = 0;
     updHud();
     updCoachUI(false);
+    maybeHint();
   }
   draw();
   requestAnimationFrame(loop);

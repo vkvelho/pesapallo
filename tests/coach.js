@@ -29,8 +29,15 @@ const pp = require('puppeteer-core');
     });
     out.startScreen = luCheck;
 
-    // Start Pelinjohtaja match
+    // Clarity: first-time hint cards per half
+    const hint0 = await pg.evaluate(() => { localStorage.removeItem('pp_hint_ulko'); localStorage.removeItem('pp_hint_sisa'); return 1; });
     await pg.click('#ovb');
+    await pg.evaluate(() => { snapAll(); });
+    await new Promise(r => setTimeout(r, 500));
+    const hintU = await pg.evaluate(() => { const h = $('chint'), c = $('coach'); const t0 = G.call.timer; for (let i = 0; i < 60; i++) step(1/60); return { shown: h.style.display === 'block', cls: h.className, above: h.getBoundingClientRect().bottom <= c.getBoundingClientRect().top + 1, paused: G.call.timer === t0 }; });
+    await pg.click('#chint button');
+    const hintD = await pg.evaluate(() => ({ hidden: $('chint').style.display === 'none', ls: localStorage.getItem('pp_hint_ulko') }));
+    out.hints = { hintU, hintD };
     await pg.evaluate(() => { snapAll(); updCoachUI(true); draw(); });
 
     // Check ulkovuoro UI & preset shifting
@@ -46,7 +53,7 @@ const pp = require('puppeteer-core');
       updCoachUI(true);
       draw();
       return {
-        coachOpen: $('coach').className === 'open',
+        coachOpen: $('coach').className.startsWith('open'),
         yNorm, ySyva, yAhdas, xP3,
         shifted: ySyva < yNorm && yAhdas > yNorm,
         tpri: G.call.tpri,
@@ -81,6 +88,26 @@ const pp = require('puppeteer-core');
     });
     await pg.screenshot({ path: '/workspace/pesapallo/coach_viuhka.png' });
     out.sisavuoro = sisa;
+    await new Promise(r => setTimeout(r, 400));
+    out.hints.sisaShown = await pg.evaluate(() => $('chint').style.display === 'block' && $('chint').className === 'sisa');
+    await pg.evaluate(() => dismissHint());
+    out.clarity = await pg.evaluate(() => {
+      const o = {};
+      o.sisaHead = ($('coach').querySelector('.cphase') || {}).innerText;
+      o.sisaLabels = [...$('coach').querySelectorAll('.clab')].map(e => e.textContent);
+      pickRun('karkky');
+      o.sisaExpl = $('cinfo').innerText;
+      G.half = 0; startHalf(); snapAll(); updCoachUI(true);
+      o.ulkoHead = ($('coach').querySelector('.cphase') || {}).innerText;
+      o.ulkoLabels = [...$('coach').querySelectorAll('.clab')].map(e => e.textContent);
+      o.ulkoInfo = $('cinfo').innerText;
+      o.ulkoHintAgain = $('chint').style.display === 'block';
+      pickFPre('ahdas');
+      o.ulkoExpl = $('cinfo').innerText;
+      o.ballEmoji = /⚾|🏏/.test($('coach').innerHTML);
+      o.panelText = $('coach').innerText.replace(/\n/g, ' | ');
+      return o;
+    });
 
     // 2) Measurable outcome differences between calls (napy vs kova, koppi vs pomppu)
     const callStats = await pg.evaluate(() => {
